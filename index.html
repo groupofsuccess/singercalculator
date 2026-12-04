@@ -1,0 +1,1735 @@
+<!doctype html>
+<html lang="ms">
+    <head>
+        <meta charset="utf-8">
+        
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>RG | Singer Commission Calculator</title>
+        <style>
+            :root {
+                --ink: #201b22;
+                --muted: #6d6670;
+                --surface: #fff;
+                --bg: #f7f4f4;
+                --border: #e8dfe1;
+                --red: #a51f36;
+                --dark: #641024;
+                --gold: #9e7239;
+                --ok: #247753;
+                --shadow: 0 8px 30px rgba(75,26,34,.07)
+            }
+
+            * {
+                box-sizing: border-box
+            }
+
+            html {
+                font-family: 'Gilroy',sans-serif;
+                color: var(--ink);
+                background: var(--bg)
+            }
+
+            body {
+                margin: 0
+            }
+
+            button,input,select {
+                font: inherit
+            }
+
+            button {
+                cursor: pointer
+            }
+
+            .wrap {
+                max-width: 1080px;
+                margin: auto;
+                padding: 20px 20px 55px
+            }
+
+            .hero {
+                background: linear-gradient(125deg,#661124,#a51f36 75%,#bd3448);
+                color: #fff;
+                padding: 24px 26px 26px;
+                border-radius: 20px;
+                box-shadow: var(--shadow);
+                position: relative;
+                overflow: hidden
+            }
+
+            .hero:after {
+                content: "";
+                position: absolute;
+                width: 320px;
+                height: 320px;
+                right: -150px;
+                top: -205px;
+                border: 65px solid rgba(255,255,255,.065);
+                border-radius: 50%;
+                pointer-events: none
+            }
+
+            .eyebrow {
+                font-size: 11px;
+                font-weight: 800;
+                letter-spacing: .16em;
+                text-transform: uppercase;
+                opacity: .82
+            }
+
+            .hero h1 {
+                margin: 8px 0 6px;
+                line-height: 1.13;
+                font-size: clamp(23px,3.5vw,34px);
+                letter-spacing: -.03em
+            }
+
+            .hero p {
+                font-size: 13px;
+                opacity: .87;
+                margin: 0;
+                max-width: 610px;
+                line-height: 1.5
+            }
+
+            .app {
+                display: grid;
+                grid-template-columns: minmax(0,1.12fr) minmax(300px,.88fr);
+                gap: 18px;
+                align-items: start;
+                margin-top: 18px
+            }
+
+            .stack {
+                display: grid;
+                gap: 16px
+            }
+
+            .panel {
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: 17px;
+                padding: 20px;
+                box-shadow: var(--shadow)
+            }
+
+            .section-head {
+                display: flex;
+                align-items: start;
+                justify-content: space-between;
+                gap: 12px;
+                margin-bottom: 14px
+            }
+
+            .section-head h2 {
+                font-size: 16px;
+                letter-spacing: -.01em;
+                margin: 0
+            }
+
+            .hint {
+                font-size: 12px;
+                color: var(--muted);
+                line-height: 1.6;
+                margin: 5px 0 0
+            }
+
+            .chip {
+                display: inline-flex;
+                border: 1px solid #ead3d9;
+                color: var(--dark);
+                font-size: 11px;
+                font-weight: 800;
+                padding: 6px 9px;
+                border-radius: 999px;
+                background: #fbf1f4;
+                white-space: nowrap
+            }
+
+            .toggle {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                background: #f6f2f3;
+                padding: 5px;
+                border-radius: 12px;
+                gap: 5px;
+                margin-bottom: 12px
+            }
+
+            .toggle button {
+                border: none;
+                border-radius: 9px;
+                background: transparent;
+                color: #716068;
+                padding: 10px 8px;
+                font-weight: 750
+            }
+
+            .toggle button.active {
+                background: #fff;
+                color: var(--dark);
+                box-shadow: 0 2px 9px rgba(60,10,25,.1)
+            }
+
+            .product {
+                display: grid;
+                grid-template-columns: minmax(0,1fr) auto;
+                gap: 8px;
+                align-items: center;
+                border-top: 1px solid #f1ecee;
+                padding: 13px 0
+            }
+
+            .product:first-child {
+                border-top: 0
+            }
+
+            .product strong {
+                font-size: 13px;
+                display: block
+            }
+
+            .product small {
+                display: block;
+                color: var(--muted);
+                font-size: 11px;
+                margin-top: 5px
+            }
+
+            .qty {
+                display: flex;
+                gap: 4px;
+                align-items: center;
+                background: #faf7f8;
+                border: 1px solid #e8dfe2;
+                border-radius: 11px;
+                padding: 3px
+            }
+
+            .qty button {
+                border: 0;
+                background: #fff;
+                color: var(--dark);
+                width: 31px;
+                height: 32px;
+                border-radius: 7px;
+                font-size: 21px;
+                line-height: 1;
+                font-weight: 600;
+                box-shadow: 0 1px 3px #e5dae0
+            }
+
+            .qty input {
+                width: 48px;
+                border: 0;
+                background: transparent;
+                outline-offset: 2px;
+                text-align: center;
+                font-size: 14px;
+                font-weight: 750;
+                appearance: textfield;
+                -moz-appearance: textfield
+            }
+
+            .qty input::-webkit-outer-spin-button,.qty input::-webkit-inner-spin-button {
+                -webkit-appearance: none;
+                margin: 0
+            }
+
+            .fieldgrid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px
+            }
+
+            .field label {
+                display: block;
+                font-size: 12px;
+                color: #544a50;
+                font-weight: 750;
+                margin: 0 0 7px
+            }
+
+            .field input {
+                width: 100%;
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                padding: 11px 12px;
+                color: var(--ink);
+                background: #fff;
+                outline-color: var(--red)
+            }
+
+            .footnote {
+                font-size: 11px;
+                line-height: 1.6;
+                color: var(--muted);
+                margin: 10px 0 0
+            }
+
+            .metric-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 9px
+            }
+
+            .metric {
+                background: #faf6f7;
+                border: 1px solid #f0e2e6;
+                border-radius: 12px;
+                padding: 13px
+            }
+
+            .metric span {
+                font-size: 11px;
+                color: #6c5b60;
+                display: block;
+                min-height: 29px
+            }
+
+            .metric strong {
+                display: block;
+                font-size: 22px;
+                letter-spacing: -.03em;
+                margin-top: 7px;
+                overflow-wrap: anywhere
+            }
+
+            .metric.primary {
+                background: var(--dark);
+                border-color: var(--dark);
+                color: white;
+                grid-column: 1/-1
+            }
+
+            .metric.primary span {
+                color: #f5cbd3
+            }
+
+            .metric.primary strong {
+                font-size: 30px
+            }
+
+            .breakdown {
+                margin-top: 16px
+            }
+
+            .break-row {
+                display: flex;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 12px 0;
+                border-bottom: 1px solid #f1ecee;
+                font-size: 13px
+            }
+
+            .break-row:last-child {
+                border: 0
+            }
+
+            .break-row b {
+                font-variant-numeric: tabular-nums;
+                white-space: nowrap
+            }
+
+            .break-row .sub {
+                color: var(--muted);
+                font-size: 11px;
+                margin-top: 3px
+            }
+
+            .notice {
+                font-size: 12px;
+                line-height: 1.65;
+                color: #77501d;
+                background: #fff8eb;
+                border: 1px solid #f0dec0;
+                padding: 11px 12px;
+                border-radius: 10px;
+                margin-top: 12px
+            }
+
+            .notice.info {
+                color: #654953;
+                background: #fcf6f8;
+                border-color: #efdce2
+            }
+
+            .status {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                margin-bottom: 10px
+            }
+
+            .status span {
+                color: var(--muted);
+                font-size: 11px
+            }
+
+            .btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 7px;
+                border: 1px solid #dfc6cd;
+                background: white;
+                color: #79203a;
+                border-radius: 10px;
+                padding: 10px 13px;
+                font-size: 12px;
+                font-weight: 750
+            }
+
+            .btn:hover {
+                background: #faf0f3
+            }
+
+            .btn.red {
+                background: var(--red);
+                color: #fff;
+                border-color: var(--red)
+            }
+
+            .actions {
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+                margin-top: 14px
+            }
+
+            .goal {
+                margin-top: 14px;
+                display: grid;
+                gap: 9px
+            }
+
+            .goal-row {
+                display: grid;
+                grid-template-columns: minmax(0,1fr) auto;
+                gap: 8px;
+                border: 1px solid #f0e9eb;
+                border-radius: 10px;
+                padding: 11px 12px;
+                align-items: center
+            }
+
+            .goal-row strong {
+                display: block;
+                font-size: 12px
+            }
+
+            .goal-row small {
+                display: block;
+                font-size: 11px;
+                color: var(--muted);
+                margin-top: 4px
+            }
+
+            .goal-row .right {
+                text-align: right
+            }
+
+            .goal-row .right b {
+                font-size: 13px
+            }
+
+            .empty {
+                font-size: 12px;
+                color: var(--muted);
+                margin: 12px 0 0
+            }
+
+            .loading {
+                opacity: .65
+            }
+
+            footer {
+                margin-top: 16px;
+                font-size: 11px;
+                color: var(--muted);
+                line-height: 1.7;
+                text-align: center
+            }
+
+            .error {
+                border: 1px solid #f5bfca;
+                background: #fff0f3;
+                color: #8a1230;
+                border-radius: 10px;
+                padding: 12px;
+                font-size: 12px;
+                line-height: 1.5;
+                display: none;
+                margin-top: 12px
+            }
+
+            @media(max-width: 790px) {
+                .app {
+                    grid-template-columns:1fr
+                }
+
+                .wrap {
+                    padding: 12px 12px 32px
+                }
+
+                .hero {
+                    padding: 22px
+                }
+
+                .panel {
+                    padding: 17px
+                }
+
+                .metrics-first {
+                    order: -1
+                }
+            }
+
+            @media(max-width: 380px) {
+                .fieldgrid {
+                    grid-template-columns:1fr
+                }
+
+                .metric strong {
+                    font-size: 19px
+                }
+            }
+
+            @media print {
+                body {
+                    background: white
+                }
+
+                .wrap {
+                    padding: 0
+                }
+
+                .hero {
+                    box-shadow: none
+                }
+
+                .app {
+                    display: block
+                }
+
+                .stack {
+                    display: block
+                }
+
+                .panel {
+                    box-shadow: none;
+                    break-inside: avoid;
+                    margin-bottom: 12px
+                }
+
+                .qty button,.actions,.toggle button:not(.active) {
+                    display: none
+                }
+
+                .product {
+                    break-inside: avoid
+                }
+            }
+
+            /* Header branding and subtle footer credit */
+            .hero-top {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 14px;
+                margin-bottom: 9px;
+                position: relative;
+                z-index: 1
+            }
+
+            .singer-logo-box {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 133px;
+                min-height: 48px;
+                padding: 8px 13px;
+                border-radius: 12px;
+                background: #fff;
+                box-shadow: 0 4px 18px rgba(36,0,8,.15);
+                flex: 0 0 auto
+            }
+
+            .singer-logo-box img {
+                display: block;
+                width: 100%;
+                height: auto;
+                max-height: 40px;
+                object-fit: contain
+            }
+
+            .singer-logo-fallback {
+                font-size: 20px;
+                font-weight: 900;
+                font-style: italic;
+                letter-spacing: .03em;
+                color: #bf202f
+            }
+
+            .hero-note {
+                display: inline-block;
+                margin-top: 14px;
+                padding: 7px 10px;
+                border-radius: 8px;
+                background: rgba(255,255,255,.12);
+                font-size: 11px;
+                line-height: 1.5;
+                color: #fff;
+                position: relative;
+                z-index: 1
+            }
+
+            .app-footer {
+                padding-top: 24px;
+                border-top: 1px solid var(--border);
+                margin-top: 25px;
+                display: grid;
+                justify-items: center;
+                gap: 18px
+            }
+
+            .app-footer .footer-note {
+                text-align: center;
+                line-height: 1.65;
+                color: var(--muted);
+                font-size: 11px
+            }
+
+            .powered-by {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 4px;
+                padding-bottom: 8px
+            }
+
+            .powered-by span {
+                color: #8e8490;
+                font-size: 10px;
+                letter-spacing: .19em;
+                font-weight: 700
+            }
+
+            .powered-by strong {
+                font-size: 17px;
+                letter-spacing: .10em;
+                color: #3e343c;
+                font-weight: 850
+            }
+
+            @media(max-width: 420px) {
+                .singer-logo-box {
+                    width:111px;
+                    min-height: 43px;
+                    padding: 7px 10px
+                }
+
+                .singer-logo-fallback {
+                    font-size: 16px
+                }
+
+                .hero-top {
+                    align-items: flex-start
+                }
+
+                .hero-note {
+                    font-size: 10px
+                }
+            }
+
+            @media print {
+                .hero {
+                    print-color-adjust: exact;
+                    -webkit-print-color-adjust: exact
+                }
+
+                .app-footer {
+                    margin-top: 8px
+                }
+            }
+
+            /* BA/BL guidance, optional bonus, glossary, brand footer */
+            .role-guide {
+                display: grid;
+                gap: 5px;
+                padding: 12px 13px;
+                background: #fcf5f7;
+                border: 1px solid #f1dce2;
+                border-left: 3px solid var(--red);
+                border-radius: 10px;
+                margin-top: 11px
+            }
+
+            .role-guide strong {
+                font-size: 12px;
+                color: var(--dark)
+            }
+
+            .role-guide span {
+                font-size: 12px;
+                line-height: 1.55;
+                color: #65565f
+            }
+
+            .extra-details {
+                padding: 0;
+                overflow: hidden
+            }
+
+            .extra-details>summary {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                list-style: none;
+                cursor: pointer;
+                padding: 18px 20px;
+                user-select: none
+            }
+
+            .extra-details>summary::-webkit-details-marker {
+                display: none
+            }
+
+            .extra-details>summary:hover {
+                background: #fcf7f8
+            }
+
+            .extra-details[open]>summary {
+                border-bottom: 1px solid var(--border)
+            }
+
+            .extra-details .summary-inner h2 {
+                font-size: 16px;
+                margin: 0
+            }
+
+            .extra-details .summary-inner p {
+                font-size: 12px;
+                color: var(--muted);
+                margin: 5px 0 0;
+                line-height: 1.5
+            }
+
+            .extra-details .detail-chevron {
+                flex: 0 0 auto;
+                width: 28px;
+                height: 28px;
+                display: grid;
+                place-items: center;
+                border-radius: 50%;
+                background: #f8eff1;
+                color: var(--dark);
+                font-size: 12px;
+                line-height: 1
+            }
+
+            .extra-details .detail-chevron::before {
+                content: "▼"
+            }
+
+            .extra-details[open] .detail-chevron::before {
+                content: "▲"
+            }
+
+            .extra-details .details-content {
+                padding: 18px 20px 20px
+            }
+
+            .extra-details .bonus-note {
+                font-size: 11px;
+                line-height: 1.65;
+                color: var(--muted);
+                margin: 8px 0 0
+            }
+
+            .glossary {
+                margin-top: 13px;
+                border: 1px solid var(--border);
+                border-radius: 11px;
+                overflow: hidden;
+                background: #fff
+            }
+
+            .glossary>summary {
+                cursor: pointer;
+                list-style: none;
+                font-size: 12px;
+                color: #79203a;
+                padding: 12px 13px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 10px;
+                font-weight: 750
+            }
+
+            .glossary>summary::-webkit-details-marker {
+                display: none
+            }
+
+            .glossary>summary:after {
+                content: '+';
+                font-size: 18px;
+                line-height: 1
+            }
+
+            .glossary[open]>summary:after {
+                content: '−'
+            }
+
+            .glossary dl {
+                margin: 0;
+                padding: 2px 13px 10px
+            }
+
+            .glossary .group-title {
+                font-size: 10px;
+                color: var(--dark);
+                letter-spacing: .07em;
+                text-transform: uppercase;
+                font-weight: 800;
+                margin: 12px 0 5px
+            }
+
+            .glossary .term-row {
+                border-top: 1px solid #f2ebed;
+                display: grid;
+                grid-template-columns: 56px minmax(0,1fr);
+                gap: 9px;
+                padding: 8px 0
+            }
+
+            .glossary dt {
+                font-size: 12px;
+                font-weight: 850;
+                color: var(--dark)
+            }
+
+            .glossary dd {
+                font-size: 11px;
+                line-height: 1.55;
+                color: #625760;
+                margin: 0
+            }
+
+            .app-footer .powered-by {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 7px;
+                padding-bottom: 8px
+            }
+
+            .app-footer .powered-by .powered-caption {
+                font-family: 'Gilroy',sans-serif;
+                color: #8899bb;
+                font-size: 10px;
+                letter-spacing: .12em;
+                font-weight: 500
+            }
+
+            .kualitisme-brand {
+                min-height: 29px;
+                display: flex;
+                align-items: center;
+                justify-content: center
+            }
+
+            .kualitisme-brand img[hidden],.kualitisme-brand .kualitisme-wordmark[hidden] {
+                display: none
+            }
+
+            .kualitisme-brand img {
+                display: block;
+                max-width: 205px;
+                max-height: 46px;
+                width: auto;
+                height: auto;
+                object-fit: contain
+            }
+
+            .app-footer .powered-by .kualitisme-wordmark {
+                font-family: 'Gilroy',sans-serif;
+                display: block;
+                color: #293047;
+                font-size: 17px;
+                font-weight: 850;
+                letter-spacing: .035em;
+                line-height: 1
+            }
+
+            /* Supplied KUALITISME logo on a dark footer for legibility. */
+            .app-footer .powered-by.kualitisme-lockup {
+                width: 100%;
+                border-radius: 15px;
+                padding: 24px 18px 22px;
+                background: linear-gradient(135deg,#4d4d4d,#000000);
+                box-shadow: 0 7px 23px rgba(6,11,24,.12);
+                gap: 12px
+            }
+
+            .app-footer .powered-by.kualitisme-lockup .powered-caption {
+                color: #b9c7df;
+                font-weight: 600;
+                letter-spacing: .16em;
+                font-size: 10px
+            }
+
+            .kualitisme-lockup .kualitisme-brand {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                width: 100%
+            }
+
+            .kualitisme-lockup .kualitisme-brand svg {
+                display: block;
+                width: 230px;
+                max-width: 74%;
+                height: auto;
+                max-height: 95px;
+                overflow: visible
+            }
+
+            @media(max-width: 420px) {
+                .app-footer .powered-by.kualitisme-lockup {
+                    padding:22px 14px 21px
+                }
+
+                .kualitisme-lockup .kualitisme-brand svg {
+                    width: 208px;
+                    max-width: 76%
+                }
+            }
+
+            @media(max-width: 790px) {
+                .extra-details>summary {
+                    padding:17px
+                }
+
+                .extra-details .details-content {
+                    padding: 16px 17px
+                }
+            }
+
+            @media print {
+                .extra-details:not([open])>.details-content {
+                    display: none
+                }
+
+                .glossary:not([open])>dl {
+                    display: none
+                }
+            }
+
+            /* Partnership footer: preserve original marks, equal visual height and true vertical centering. */
+            .app-footer {
+                gap: 15px
+            }
+
+            .brand-partners {
+                width: 100%;
+                max-width: 1080px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 15px;
+                padding: 21px 20px 24px;
+                border-radius: 15px;
+                background: linear-gradient(130deg,#4d4d4d,#000000);
+                box-shadow: 0 7px 23px rgba(6,11,24,.12)
+            }
+
+            .partners-caption {
+                color: #b9c7df;
+                font-size: 10px;
+                font-weight: 650;
+                letter-spacing: .16em;
+                line-height: 1.4;
+                text-align: center
+            }
+
+            .partners-logos {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 22px;
+                min-height: 58px
+            }
+
+            .partner-logo {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex: 0 1 auto;
+                min-width: 0;
+                height: 53px
+            }
+
+            .partner-rich img {
+                display: block;
+                width: 160px;
+                max-width: 100%;
+                height: 49px;
+                object-fit: contain
+            }
+
+            .partner-kualitisme svg {
+                display: block;
+                width: auto;
+                max-width: 100%;
+                height: 49px;
+                overflow: visible
+            }
+
+            .partner-times {
+                flex: 0 0 auto;
+                color: #d1d5e0;
+                font-size: 25px;
+                font-weight: 300;
+                line-height: 1;
+                align-self: center;
+                transform: translateY(-1px)
+            }
+
+            @media(max-width: 480px) {
+                .brand-partners {
+                    padding:20px 12px 21px;
+                    gap: 12px
+                }
+
+                .partners-logos {
+                    gap: 11px;
+                    min-height: 42px
+                }
+
+                .partner-logo {
+                    height: 39px
+                }
+
+                .partner-rich img {
+                    width: 121px;
+                    height: 38px
+                }
+
+                .partner-kualitisme svg {
+                    width: auto;
+                    height: 38px
+                }
+
+                .partner-times {
+                    font-size: 19px
+                }
+            }
+
+            @media(max-width: 350px) {
+                .partners-logos {
+                    gap:8px
+                }
+
+                .partner-rich img {
+                    width: 105px
+                }
+
+                .partner-kualitisme svg {
+                    width: auto;
+                    height: 34px
+                }
+            }
+
+            @media print {
+                .brand-partners {
+                    print-color-adjust: exact;
+                    -webkit-print-color-adjust: exact
+                }
+            }
+
+/* RG Access Guard — pengesahan bot OTP dan sesi pusat. */
+.rg-gate .rg-verify {margin:14px 0 2px;padding:16px;background:#fcf8f9;border:1px solid #eadfe3;border-radius:13px;}
+.rg-gate .rg-verify p {margin:0 0 12px;}
+.rg-gate .rg-link {display:block;text-decoration:none;text-align:center;background:#a51f36;color:#fff;border-radius:11px;padding:13px 12px;font-weight:750;font-size:14px;}
+.rg-gate .rg-link:focus-visible,.rg-gate button:focus-visible {outline:3px solid #e7b1be;outline-offset:2px;}
+.rg-gate .rg-muted {font-size:11px;color:#796b73;line-height:1.55;}
+.rg-gate details {border-top:1px solid #eee6e8;margin-top:20px;padding-top:18px;}
+.rg-gate summary {font-size:13px;font-weight:700;color:#792038;cursor:pointer;}
+.rg-gate details p {font-size:12px;margin:10px 0 12px;}
+.rg-gate .rg-join {background:#fff;color:#a51f36;border:1px solid #cda7af;}
+.rg-gate .rg-actions {display:flex;gap:8px;}
+.rg-gate .rg-actions button {flex:1;}
+.rg-gate button.rg-quiet {background:#fff;color:#a51f36;border:1px solid #cda7af;}
+.rg-gate button:disabled {cursor:wait;opacity:.6;}
+
+[hidden] {display:none!important;}
+.rg-gate {box-sizing:border-box;max-width:430px;margin:5vh auto 24px;padding:27px 26px;
+  background:#fff;border:1px solid #eadfe3;border-radius:20px;
+  box-shadow:0 10px 38px rgba(75,26,34,.075);font-family:inherit;color:#241b22;}
+.rg-gate .brand {font-size:10px;font-weight:850;letter-spacing:.16em;color:#a51f36;}
+.rg-gate h1 {font-size:24px;line-height:1.18;margin:12px 0 11px;letter-spacing:-.015em;}
+.rg-gate p {font-size:13px;line-height:1.55;color:#6f6269;margin:0 0 19px;}
+.rg-gate label {font-size:12px;font-weight:750;display:block;margin:0 0 7px;}
+.rg-gate input {width:100%;padding:13px 12px;border:1px solid #dbcbd0;
+  border-radius:11px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:14px;}
+.rg-gate input:focus {outline:2px solid #e7b1be;outline-offset:2px;}
+.rg-gate button {width:100%;border:0;background:#a51f36;color:white;
+  border-radius:11px;padding:13px;margin-top:10px;font-size:14px;font-weight:750;}
+.rg-gate button[disabled] {opacity:.6;cursor:wait;}
+.rg-gate button.rg-retry {background:#fff;color:#a51f36;border:1px solid #cda7af;}
+.rg-gate .rg-message {font-size:12px;line-height:1.55;border-radius:9px;padding:10px 11px;
+  background:#f8f1f3;color:#694b57;margin:12px 0 0;}
+.rg-gate .rg-message.rg-error {background:#ffedf0;color:#971b35;}
+.rg-gate .rg-help {font-size:11px;line-height:1.65;color:#82757b;margin:16px 0 0;}
+.rg-gate .rg-help + .rg-help {margin-top:13px;}
+@media(max-width:480px) {.rg-gate {margin:4vh 13px 18px;padding:23px 19px;}}
+@media print {.rg-gate {display:none!important;}}
+
+        
+            /* HQ Nov 2026: pilihan unit tunggal, Combo dan Trio dipisahkan untuk bacaan telefon. */
+            .product-group-label {
+                border-top: 1px solid #e6dce0;
+                padding: 17px 0 4px;
+                margin-top: 4px;
+                color: #812940;
+                font-size: 12px;
+                font-weight: 800;
+                letter-spacing: .2px
+            }
+            .product-group-label:first-child { border-top: 0; padding-top: 2px; margin-top: 0 }
+            @media print { .product-group-label { break-after: avoid } }
+
+        </style>
+    </head>
+    <body>
+        <section id="rgAccessGate" class="rg-gate" aria-label="Pengesahan RG Access Guard">
+          <div class="brand">RG · ACCESS GUARD</div>
+          <h1>Singer Commission Calculator</h1>
+          <p>Aplikasi ini untuk ahli Sales &amp; Marketing Vault. Ahli sedia ada boleh mengesahkan keahlian tanpa Token Code.</p>
+          <button id="rgStartVerify" type="button">Sahkan Keahlian Vault</button>
+          <div id="rgAccessMessage" class="rg-message" role="status" aria-live="polite" hidden></div>
+          <div id="rgVerifyPanel" class="rg-verify" hidden>
+            <p>Untuk pengesahan pertama, buka bot Telegram dan masukkan kod enam digit yang dihantar kepada akaun anda.</p>
+            <a id="rgBotLink" class="rg-link" target="_blank" rel="noopener noreferrer" href="#">Buka Bot Telegram</a>
+            <label for="rgOtpCode" style="margin-top:15px">Kod pengesahan Telegram</label>
+            <input id="rgOtpCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="••••••">
+            <button id="rgVerifyCode" type="button">Sahkan Kod</button>
+            <button id="rgCancelVerify" class="rg-quiet" type="button">Kembali</button>
+          </div>
+          <button id="rgRetrySession" class="rg-retry" type="button" hidden>Semak Sesi Semula</button>
+          <details id="rgJoinPanel">
+            <summary>Belum menjadi ahli Vault?</summary>
+            <p>Dapatkan Token Code daripada Leader untuk memohon menyertai Sales &amp; Marketing Vault.</p>
+            <form id="rgJoinForm">
+              <label for="rgJoinToken">Token Code</label>
+              <input id="rgJoinToken" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" placeholder="RG-XXXXXXXX-XXXXXXXX" required>
+              <button class="rg-quiet" type="submit">Aktifkan Akses Baharu</button>
+            </form>
+          </details>
+          <p class="rg-help">Pengesahan pertama perlu melalui bot Telegram. Selepas itu, Calculator dibuka secara automatik apabila sesi masih sah.</p>
+        </section>
+
+        <div class="wrap" id="rgCalcRoot" hidden aria-hidden="true">
+            <header class="hero">
+                <div class="hero-top">
+                    <div class="eyebrow">RG · SALES TOOLS</div>
+                    <div class="singer-logo-box" aria-label="Singer">
+                        <img src="https://www.freelogovectors.net/wp-content/uploads/2020/12/singer-logo.png" alt="Singer logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+                        <span class="singer-logo-fallback" style="display:none">SINGER</span>
+                    </div>
+                </div>
+                <h1>
+                    Singer Commission<br>Calculator
+                </h1>
+                <p>Semak anggaran komisen berdasarkan personal sales atau group sales.</p>
+                <div class="hero-note">Untuk rujukan sahaja · Bukan penyata komisen rasmi</div>
+            </header>
+            <div class="app">
+                <div class="stack">
+                    <section class="panel">
+                        <div class="section-head">
+                            <div>
+                                <h2>01 · Pilih Peranan</h2>
+                                <p class="hint">Pilih jenis jualan yang ingin dikira.</p>
+                            </div>
+                            <span class="chip" id="roleBadge">BA</span>
+                        </div>
+                        <div class="toggle">
+                            <button id="baBtn" class="active" type="button">Business Agent (BA)</button>
+                            <button id="blBtn" type="button">Business Leader (BL)</button>
+                        </div>
+                        <div class="role-guide" aria-live="polite">
+                            <strong id="roleGuideTitle">Jualan sendiri</strong>
+                            <span id="roleHelp">Masukkan jualan sendiri bagi bulan ini. Anggaran komisen awal ialah PSI + PSB + PSVI.</span>
+                        </div>
+                    </section>
+                    <section class="panel">
+                        <div class="section-head">
+                            <div>
+                                <h2 id="salesTitle">02 · Masukkan Jualan</h2>
+                                <p class="hint" id="salesHelp">Masukkan jumlah jualan sendiri bagi bulan ini.</p>
+                            </div>
+                            <button class="btn" id="resetBtn" type="button">Kosongkan</button>
+                        </div>
+                        <div id="products">
+                            <p class="empty">Memuatkan senarai produk…</p>
+                        </div>
+                        <div class="notice info">Combo: 2 unit S KoolMan + TV 32 inci. Trio: 3 unit + TV 43 inci. Semua unit dalam satu pakej mesti mempunyai kapasiti HP yang sama. Potongan nilai TV dibuat sekali sahaja bagi setiap pakej, untuk pengiraan CV dalaman.</div>
+                    </section>
+                    <details class="panel extra-details" id="monthlyBonus">
+                        <summary aria-controls="monthlyBonusContent">
+                            <div class="summary-inner">
+                                <h2>
+                                    03 · Insentif Kutipan Bulanan <span style="font-weight:400;color:var(--muted)">(pilihan)</span>
+                                </h2>
+                                <p id="monthlyIntro">Berdasarkan bayaran pelanggan yang telah diterima. Tekan untuk melihat.</p>
+                            </div>
+                            <span class="detail-chevron" aria-hidden="true"></span>
+                        </summary>
+                        <div class="details-content" id="monthlyBonusContent">
+                            <div class="fieldgrid">
+                                <div class="field">
+                                    <label for="collection" id="collectionLabel">Jumlah kutipan pelanggan (RM)</label>
+                                    <input id="collection" type="number" step="0.01" min="0" placeholder="Contoh: 800">
+                                </div>
+                                <div class="field">
+                                    <label for="paying">Akaun yang membuat bayaran (%)</label>
+                                    <input id="paying" type="number" step="0.01" min="0" max="100" placeholder="Contoh: 92">
+                                </div>
+                            </div>
+                            <p class="bonus-note" id="monthlyRule">BA: Kadar PSCI ialah 2% apabila sekurang-kurangnya 75% akaun membuat bayaran, atau 2.5% apabila mencapai 92%.</p>
+                            <p class="bonus-note">Masukkan kutipan sebenar bulan ini sahaja. Biarkan kosong jika data belum tersedia. Insentif ini dikira berasingan daripada komisen jualan.</p>
+                        </div>
+                    </details>
+                    <section class="panel">
+                        <div class="section-head">
+                            <div>
+                                <h2>04 · Sasaran Komisen</h2>
+                                <p class="hint">Semak anggaran unit atau pakej yang diperlukan untuk mencapai sasaran.</p>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="target">Sasaran komisen (RM)</label>
+                            <input id="target" type="number" min="0" step="100" value="5000">
+                        </div>
+                        <p class="footnote" id="goalHelp">Setiap baris ialah simulasi jualan satu jenis produk sahaja; Combo/Trio dikira mengikut bilangan pakej. Sasaran BA tidak termasuk PSCI bulanan.</p>
+                        <div class="goal" id="goals">
+                            <p class="empty">Sedang mengira sasaran…</p>
+                        </div>
+                    </section>
+                </div>
+                <div class="stack metrics-first">
+                    <section class="panel">
+                        <div class="status">
+                            <span id="updated">Sedia untuk mengira</span>
+                            <span class="chip">ANGGARAN</span>
+                        </div>
+                        <div class="section-head">
+                            <h2>Anggaran Komisen</h2>
+                        </div>
+                        <div class="metric-grid">
+                            <div class="metric primary">
+                                <span id="firstLabel">Anggaran komisen jualan awal BA</span>
+                                <strong id="first">RM0.00</strong>
+                            </div>
+                            <div class="metric">
+                                <span id="cvLabel">Nilai kontrak (CV)</span>
+                                <strong id="cv">RM0.00</strong>
+                            </div>
+                            <div class="metric">
+                                <span>Jumlah unit penyaman udara</span>
+                                <strong id="units">0</strong>
+                            </div>
+                            <div class="metric">
+                                <span id="recurringLabel">Anggaran PSCI bulanan</span>
+                                <strong id="recurring">—</strong>
+                            </div>
+                            <div class="metric">
+                                <span id="packageLabel">Jumlah jualan / pakej</span>
+                                <strong id="packages">0</strong>
+                            </div>
+                        </div>
+                        <div class="breakdown" id="breakdown"></div>
+                        <div id="collectionNote" class="notice info">Masukkan jumlah kutipan dan peratus akaun yang membayar untuk melihat anggaran insentif bulanan.</div>
+                        <div class="actions">
+                            <button type="button" class="btn red" id="copyBtn">Salin Ringkasan</button>
+                            <button type="button" class="btn" id="printBtn">Cetak / Simpan PDF</button>
+                        </div>
+                        <div id="error" class="error" role="alert"></div>
+                    </section>
+                    <section class="panel">
+                        <h2 style="font-size:15px;margin:0 0 7px">Maklumat Penting</h2>
+                        <p class="hint">Semua pengiraan menggunakan jualan dalam bulan yang sama. Nilai kontrak dan kadar komisen tertakluk pada terma semasa syarikat.</p>
+                        <p class="hint">PSCI dan OCI bergantung pada kutipan pelanggan. Bayaran sebenar tertakluk pada peraturan syarikat, tarikh pembayaran, pembatalan jualan dan pelarasan.</p>
+                        <p class="hint" id="blNotice" style="display:none">
+                            <b>Untuk Business Leader:</b> Pengiraan ini mengambil kira jualan pasukan sahaja. Jualan peribadi BL tidak termasuk.
+                        </p>
+                        <details class="glossary" id="glossary">
+                            <summary>Maksud CV, PSI, PSB dan singkatan lain</summary>
+                            <dl>
+                                <div class="group-title">Istilah umum</div>
+                                <div class="term-row">
+                                    <dt>CV</dt>
+                                    <dd>
+                                        <b>Contract Value (nilai kontrak).</b> Nilai yang digunakan untuk mengira komisen. Bagi unit tunggal: bayaran bulanan × 60 bulan. Untuk Combo dan Trio, nilai TV percuma ditolak daripada CV.
+                                    </dd>
+                                </div>
+                                <div class="group-title">Business Agent (BA)</div>
+                                <div class="term-row">
+                                    <dt>PSI</dt>
+                                    <dd>
+                                        <b>Sales Incentive.</b> Komisen asas sebanyak 4% daripada CV jualan BA bagi bulan tersebut.
+                                    </dd>
+                                </div>
+                                <div class="term-row">
+                                    <dt>PSB</dt>
+                                    <dd>
+                                        <b>Sales Bonus.</b> Komisen tambahan mengikut tahap jumlah CV bulanan BA.
+                                    </dd>
+                                </div>
+                                <div class="term-row">
+                                    <dt>PSVI</dt>
+                                    <dd>
+                                        <b>Volume Bonus.</b> Bonus tetap apabila jumlah CV bulanan mencapai tahap yang ditetapkan.
+                                    </dd>
+                                </div>
+                                <div class="term-row">
+                                    <dt>PSCI</dt>
+                                    <dd>
+                                        <b>Collection Incentive.</b> Insentif bulanan mengikut jumlah kutipan dan peratus akaun pelanggan yang membuat bayaran.
+                                    </dd>
+                                </div>
+                                <div class="group-title">Business Leader (BL)</div>
+                                <div class="term-row">
+                                    <dt>TPI</dt>
+                                    <dd>
+                                        <b>Team Sales Incentive.</b> Peratus komisen berdasarkan jumlah CV jualan pasukan bagi bulan tersebut.
+                                    </dd>
+                                </div>
+                                <div class="term-row">
+                                    <dt>OCI</dt>
+                                    <dd>
+                                        <b>Team Collection Incentive.</b> Insentif bulanan berdasarkan kutipan dan peratus akaun pelanggan pasukan yang membayar.
+                                    </dd>
+                                </div>
+                            </dl>
+                        </details>
+                    </section>
+                </div>
+            </div>
+            <footer class="app-footer">
+                <div class="footer-note">
+                    RG | Singer Commission Calculator · Untuk rujukan sahaja<br>Data jualan tidak disimpan. Sesi akses disimpan dalam pelayar ini untuk pengesahan.
+                </div>
+                <div class="brand-partners" aria-label="RICH GROUP dan KUALITISME">
+                    <span class="partners-caption">POWERED BY</span>
+                    <div class="partners-logos">
+                        <div class="partner-logo partner-rich">
+                            <img src="data:image/webp;base64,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" alt="Logo rasmi RICH GROUP">
+                        </div>
+                        <span class="partner-times" aria-hidden="true">×</span>
+                        <div class="partner-logo partner-kualitisme">
+                            <svg xmlns="http://www.w3.org/2000/svg" id="Layer_2" data-name="Layer 2" viewBox="0 0 630.68 226.77" width="630.6799926757812" height="226.77000427246094">
+                                <defs>
+                                    <style>
+                                        .cls-1 {
+                                            fill: #fff;
+                                        }
+                                    </style>
+                                </defs>
+                                <g id="Layer_1-2" data-name="Layer 1">
+                                    <g>
+                                        <g>
+                                            <path class="cls-1" d="M630.68,67.8V4.31c0-.91-.21-1.57-.64-1.96-.43-.39-1.09-.59-2.01-.59h-11.86c-.85,0-1.49.2-1.91.59-.43.39-.64,1.05-.64,1.96v63.49c0,.85.21,1.49.64,1.91.42.43,1.06.64,1.91.64h11.86c.91,0,1.58-.2,2.01-.59.42-.39.64-1.04.64-1.96ZM607.26,14.89V4.31c0-.91-.2-1.57-.59-1.96-.39-.39-1.05-.59-1.96-.59h-50.95c-.85,0-1.49.2-1.91.59-.43.39-.64,1.05-.64,1.96v10.58c0,.85.21,1.49.64,1.91.42.43,1.06.64,1.91.64h15.48c.52,0,.9.11,1.13.34.23.23.34.6.34,1.13v48.89c0,.85.21,1.49.64,1.91.42.43,1.06.64,1.91.64h11.95c.91,0,1.57-.21,1.96-.64.39-.42.59-1.06.59-1.91V18.91c0-.52.11-.9.34-1.13.23-.23.6-.34,1.13-.34h15.48c.91,0,1.57-.21,1.96-.64.39-.42.59-1.06.59-1.91ZM544.85,67.8V4.31c0-.91-.21-1.57-.64-1.96-.43-.39-1.09-.59-2.01-.59h-11.86c-.85,0-1.49.2-1.91.59-.43.39-.64,1.05-.64,1.96v63.49c0,.85.21,1.49.64,1.91.42.43,1.06.64,1.91.64h11.86c.91,0,1.58-.2,2.01-.59.42-.39.64-1.04.64-1.96ZM491.26,53.2V4.31c0-.91-.21-1.57-.64-1.96-.43-.39-1.09-.59-2.01-.59h-11.86c-.85,0-1.49.2-1.91.59-.43.39-.64,1.05-.64,1.96v63.49c0,.85.21,1.49.64,1.91.42.43,1.06.64,1.91.64h41.15c.91,0,1.57-.21,1.96-.64.39-.42.59-1.06.59-1.91v-10.58c0-.91-.2-1.57-.59-1.96s-1.05-.59-1.96-.59h-25.18c-.59,0-.98-.11-1.18-.34-.2-.23-.29-.6-.29-1.13ZM432.97,31.55l17.34,35.66c.59,1.24,1.19,2.07,1.81,2.5.62.43,1.55.64,2.79.64h12.54c1.5,0,2.25-.49,2.25-1.47,0-.52-.16-1.08-.49-1.67l-31.45-62.22c-.98-1.89-1.78-3.2-2.4-3.92-.62-.72-1.32-1.08-2.11-1.08s-1.5.36-2.16,1.08c-.65.72-1.44,2.02-2.35,3.92l-31.25,62.22c-.33.59-.49,1.18-.49,1.76,0,.92.72,1.37,2.16,1.37h11.95c1.24,0,2.19-.21,2.84-.64.65-.42,1.27-1.26,1.86-2.5l17.15-35.66ZM394.95,40.76V4.31c0-.91-.21-1.57-.64-1.96-.43-.39-1.09-.59-2.01-.59h-11.86c-.85,0-1.49.2-1.91.59-.43.39-.64,1.05-.64,1.96v35.27c0,5.29-1.21,9.34-3.63,12.15-2.42,2.81-5.88,4.21-10.39,4.21s-8.03-1.4-10.39-4.21c-2.35-2.81-3.53-6.86-3.53-12.15V4.31c0-.91-.21-1.57-.64-1.96-.43-.39-1.09-.59-2.01-.59h-11.86c-.85,0-1.49.2-1.91.59-.43.39-.64,1.05-.64,1.96v36.64c0,6.86,1.27,12.58,3.82,17.15,2.55,4.57,6.09,7.97,10.63,10.19,4.54,2.22,9.85,3.33,15.92,3.33s11.79-1.16,16.56-3.48c4.77-2.32,8.48-5.78,11.12-10.39,2.65-4.6,3.97-10.27,3.97-17ZM307.26,4.41l-20.48,28.9c-.65.92-.98,1.7-.98,2.35,0,.59.29,1.34.88,2.25l21.06,29.88c.72,1.05,1.39,1.73,2.01,2.06.62.33,1.58.49,2.89.49h14.21c.65,0,1.18-.11,1.57-.34.39-.23.59-.54.59-.93,0-.52-.23-1.04-.69-1.57l-23.71-32.43,22.73-30.47c.39-.59.59-1.08.59-1.47,0-.91-.69-1.37-2.06-1.37h-13.81c-1.24,0-2.17.16-2.79.49-.62.33-1.29,1.05-2.01,2.16ZM284.14,67.8V4.31c0-.91-.21-1.57-.64-1.96-.43-.39-1.09-.59-2.01-.59h-11.86c-.85,0-1.49.2-1.91.59-.43.39-.64,1.05-.64,1.96v63.49c0,.85.21,1.49.64,1.91.42.43,1.06.64,1.91.64h11.86c.91,0,1.58-.2,2.01-.59.42-.39.64-1.04.64-1.96Z"/>
+                                            <path class="cls-1" d="M625.17,193.52h-49.58c-1.15,0-1.92-.22-2.31-.67-.38-.45-.58-1.18-.58-2.21v-15.76c0-1.02.19-1.76.58-2.21.38-.45,1.15-.67,2.31-.67h43.05c1.79,0,3.07-.41,3.84-1.25.77-.83,1.15-2.08,1.15-3.75v-20.56c0-1.79-.38-3.11-1.15-3.94-.77-.83-2.05-1.25-3.84-1.25h-43.05c-1.15,0-1.92-.19-2.31-.58-.38-.38-.58-1.15-.58-2.31v-14.99c0-1.02.19-1.76.58-2.21.38-.45,1.15-.67,2.31-.67h49.39c1.79,0,3.1-.38,3.94-1.15.83-.77,1.25-2.05,1.25-3.84v-20.75c0-3.33-1.73-5-5.19-5h-80.71c-1.67,0-2.92.38-3.75,1.15-.83.77-1.25,2.05-1.25,3.84v124.53c0,1.67.41,2.92,1.25,3.75.83.83,2.08,1.25,3.75,1.25h80.9c3.46,0,5.19-1.66,5.19-5v-20.75c0-1.79-.42-3.07-1.25-3.84-.83-.77-2.15-1.15-3.94-1.15ZM417.24,161.24l27.48,31.32c1.66,1.92,3.01,3.27,4.04,4.04,1.02.77,2.05,1.15,3.07,1.15s2.05-.38,3.07-1.15c1.02-.77,2.43-2.11,4.23-4.04l27.48-31.32v58.04c0,3.33,1.73,5,5.19,5h23.25c1.79,0,3.07-.41,3.84-1.25.77-.83,1.15-2.08,1.15-3.75v-124.14c0-4.87-1.54-7.3-4.61-7.3-1.15,0-2.31.42-3.46,1.25-1.15.84-2.76,2.34-4.8,4.52l-55.15,59.96-55.34-59.96c-1.8-2.05-3.33-3.52-4.61-4.42-1.28-.89-2.5-1.35-3.65-1.35-1.54,0-2.69.64-3.46,1.92-.77,1.28-1.15,3.07-1.15,5.38v124.14c0,1.67.41,2.92,1.25,3.75.83.83,2.08,1.25,3.75,1.25h23.25c1.79,0,3.11-.38,3.94-1.15.83-.77,1.25-2.05,1.25-3.84v-58.04ZM322.5,87.25c-9.99,0-18.87,1.7-26.62,5.09-7.75,3.4-13.81,8.33-18.16,14.8-4.36,6.47-6.53,14.19-6.53,23.16,0,7.82,1.6,14.38,4.8,19.7,3.2,5.32,7.88,9.64,14.03,12.97,6.15,3.33,13.96,6.15,23.44,8.46,6.4,1.54,11.27,2.92,14.61,4.13,3.33,1.22,5.77,2.59,7.3,4.13s2.31,3.46,2.31,5.76c0,3.33-1.63,5.99-4.9,7.98-3.27,1.99-7.97,2.98-14.12,2.98-5.76,0-11.53-1.06-17.29-3.17-5.77-2.11-10.95-4.96-15.57-8.55-1.54-1.15-2.76-1.73-3.65-1.73-1.41,0-2.69.96-3.84,2.88l-9.99,15.95c-1.03,1.54-1.54,2.95-1.54,4.23,0,1.41.96,2.88,2.88,4.42,6.53,5.13,13.9,9.13,22.1,12.01,8.2,2.88,17.17,4.32,26.9,4.32,10.63,0,20.02-1.73,28.15-5.19,8.13-3.46,14.41-8.46,18.83-14.99,4.42-6.53,6.63-14.28,6.63-23.25,0-7.56-1.6-13.96-4.8-19.22-3.2-5.25-8.01-9.64-14.41-13.16-6.41-3.52-14.61-6.5-24.6-8.94-5.89-1.41-10.38-2.69-13.45-3.84-3.07-1.15-5.38-2.47-6.92-3.94-1.54-1.47-2.31-3.43-2.31-5.86,0-3.2,1.47-5.8,4.42-7.78,2.95-1.98,6.98-2.98,12.11-2.98,5.38,0,10.57.99,15.57,2.98,5,1.99,9.99,4.84,14.99,8.55,1.41,1.03,2.62,1.54,3.65,1.54,1.28,0,2.5-.89,3.65-2.69l10.38-16.53c.89-1.28,1.35-2.56,1.35-3.84,0-1.41-.77-2.69-2.31-3.84-13.71-11.02-29.4-16.53-47.08-16.53Z"/>
+                                        </g>
+                                        <g>
+                                            <polygon class="cls-1" points="61.83 0 61.83 62.94 0 124.82 0 61.87 61.83 0"/>
+                                            <polygon class="cls-1" points="113.38 113.39 226.77 0 139.32 0 0 139.32 0 226.77 69.66 157.12 139.31 226.77 226.76 226.77 113.38 113.39"/>
+                                        </g>
+                                    </g>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+        <script src="config.js"></script>
+        <script src="api.js"></script>
+        <script>
+            ( () => {
+                'use strict';
+                const $ = id => document.getElementById(id);
+                let role = 'BA', products = [], latest = null, seq = 0, timer, calcInFlight = false, calcPending = false;
+                const fmt = n => 'RM' + Number(n || 0).toLocaleString('en-MY', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+                const pct = n => (Number(n || 0) * 100).toLocaleString('en-MY', {
+                    maximumFractionDigits: 1
+                }) + '%';
+                const safe = s => String(s).replace(/[&<>"']/g, c => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;'
+                }[c]));
+                const num = id => $(id).value;
+                const field = id => {
+                    const v = num(id);
+                    return v.trim() === '' ? null : Number(v)
+                }
+                ;
+                const showError = s => {
+                    const el = $('error');
+                    el.style.display = s ? 'block' : 'none';
+                    el.textContent = s || ''
+                }
+                ;
+                function buildProducts() {
+                    let lastGroup = '';
+                    $('products').innerHTML = products.map(p => {
+                        const group = p.id.startsWith('combo') ? 'Combo · 2 unit + TV 32 inci'
+                            : p.id.startsWith('trio') ? 'Trio · 3 unit + TV 43 inci'
+                            : 'Unit tunggal';
+                        const heading = group === lastGroup ? '' : `<div class="product-group-label">${safe(group)}</div>`;
+                        lastGroup = group;
+                        return heading + `<div class="product"><div><strong>${safe(p.name)}</strong><small>${safe(p.detail)} · ${fmt(p.monthly)}/bulan · CV ${fmt(p.cv)}/pakej</small></div><div class="qty"><button type="button" data-step="-1" data-id="${p.id}" aria-label="Kurangkan satu ${safe(p.name)}">−</button><input type="number" inputmode="numeric" min="0" max="100000" step="1" id="qty_${p.id}" value="0" aria-label="Bilangan ${safe(p.name)}"><button type="button" data-step="1" data-id="${p.id}" aria-label="Tambah satu ${safe(p.name)}">+</button></div></div>`;
+                    }).join('');
+                    $('products').addEventListener('click', e => {
+                        const btn = e.target.closest('button[data-step]');
+                        if (!btn)
+                            return;
+                        const el = $('qty_' + btn.dataset.id);
+                        el.value = Math.max(0, Math.min(100000, (Number(el.value) || 0) + Number(btn.dataset.step)));
+                        schedule()
+                    }
+                    );
+                    $('products').addEventListener('input', schedule);
+                }
+                function setRole(r) {
+                    role = r;
+                    $('baBtn').classList.toggle('active', r === 'BA');
+                    $('blBtn').classList.toggle('active', r === 'BL');
+                    $('baBtn').setAttribute('aria-pressed', String(r === 'BA'));
+                    $('blBtn').setAttribute('aria-pressed', String(r === 'BL'));
+                    $('roleBadge').textContent = r;
+                    const ba = r === 'BA';
+                    $('roleGuideTitle').textContent = ba ? 'Jualan sendiri' : 'Jualan pasukan';
+                    $('roleHelp').textContent = ba ? 'Masukkan jualan sendiri bagi bulan ini. Anggaran komisen awal ialah PSI + PSB + PSVI.' : 'Masukkan jumlah jualan semua BA dalam pasukan bagi bulan ini. BL menerima TPI daripada jualan pasukan, bukan bonus BA. Jualan peribadi BL tidak termasuk dalam pengiraan ini.';
+                    $('salesTitle').textContent = ba ? '02 · Masukkan Jualan' : '02 · Jualan Pasukan';
+                    $('salesHelp').textContent = ba ? 'Masukkan jumlah jualan sendiri bagi bulan ini.' : 'Masukkan jumlah setiap produk yang dijual oleh semua BA dalam pasukan.';
+                    $('firstLabel').textContent = ba ? 'Anggaran komisen jualan awal' : 'Anggaran insentif jualan pasukan (TPI)';
+                    $('cvLabel').textContent = ba ? 'Nilai kontrak (CV)' : 'Nilai kontrak pasukan (CV)';
+                    $('packageLabel').textContent = ba ? 'Jumlah jualan / pakej' : 'Jumlah jualan / pakej pasukan';
+                    $('recurringLabel').textContent = ba ? 'Anggaran PSCI bulanan' : 'Anggaran OCI bulanan';
+                    $('collectionLabel').textContent = ba ? 'Jumlah kutipan pelanggan (RM)' : 'Jumlah kutipan pelanggan pasukan (RM)';
+                    $('monthlyIntro').textContent = ba ? 'PSCI berdasarkan kutipan pelanggan BA. Tekan untuk melihat.' : 'OCI berdasarkan kutipan pelanggan pasukan. Tekan untuk melihat.';
+                    $('monthlyRule').textContent = ba ? 'BA: Kadar PSCI ialah 2% apabila sekurang-kurangnya 75% akaun membuat bayaran, atau 2.5% apabila mencapai 92%.' : 'BL: Kadar OCI ialah 1% apabila sekurang-kurangnya 72% akaun pasukan membuat bayaran, atau 1.5% apabila mencapai 90%.';
+                    $('goalHelp').textContent = ba ? 'Setiap baris mengandaikan satu jenis produk sahaja; Combo/Trio dikira mengikut pakej. Sasaran BA tidak termasuk PSCI.' : 'Setiap baris mengandaikan satu jenis produk bagi seluruh pasukan; Combo/Trio dikira mengikut pakej. Sasaran tidak termasuk OCI atau jualan peribadi BL.';
+                    $('blNotice').style.display = ba ? 'none' : 'block';
+                    schedule();
+                }
+                function payload() {
+                    const counts = {};
+                    for (const p of products)
+                        counts[p.id] = field('qty_' + p.id) ?? 0;
+                    return {
+                        role,
+                        counts,
+                        collectionAmount: field('collection'),
+                        payingRate: field('paying'),
+                        targetAmount: field('target')
+                    }
+                }
+                // Elak panggilan Apps Script bertindih apabila kuantiti ditaip berulang.
+                function schedule() {
+                    ++seq;
+                    clearTimeout(timer);
+                    latest = null;
+                    $('copyBtn').disabled = true;
+                    timer = setTimeout(calculate, 600);
+                }
+                function calculate() {
+                    if (!products.length || !window.RG_guardSession) return;
+                    if (calcInFlight) { calcPending = true; return; }
+                    if (!window.SC_API || !window.SC_API.isReady()) {
+                        showError('Sambungan backend Calculator belum dikonfigurasi.');
+                        $('updated').textContent = 'Tiada sambungan';
+                        return;
+                    }
+                    const request = seq;
+                    const input = payload();
+                    calcInFlight = true;
+                    showError('');
+                    $('updated').textContent = 'Sedang mengira…';
+                    window.SC_API.call('calculateCommission',[input,window.RG_guardSession]).then(data=>{
+                        if (request !== seq) {calcPending=true;return;}
+                        latest = data;
+                        render(data);
+                        $('copyBtn').disabled = false;
+                        $('updated').textContent = 'Dikemas kini';
+                    }).catch(err=>{
+                        if (request !== seq) {calcPending=true;return;}
+                        if (err && /^RG Access Guard:/.test(String(err.message||''))) {
+                            if (window.RG_accessDenied) window.RG_accessDenied(err.message);
+                            return;
+                        }
+                        showError(err && err.message || 'Pengiraan gagal. Sila cuba lagi.');
+                        $('updated').textContent = 'Semak maklumat';
+                    }).finally(()=>{
+                        calcInFlight = false;
+                        if(calcPending){calcPending=false;clearTimeout(timer);calculate();}
+                    });
+                }
+                function breakRow(label, value, sub) {
+                    return `<div class="break-row"><div>${safe(label)}${sub ? `<div class="sub">${safe(sub)}</div>` : ''}</div><b>${fmt(value)}</b></div>`
+                }
+                function nextText(o) {
+                    if (!o) return 'Tahap bonus tertinggi';
+                    const s = o.suggestion;
+                    if (!s) return 'Tahap seterusnya: tambah jualan yang mencukupi untuk melepasi ambang CV.';
+                    const kind = s.package ? 'pakej' : 'unit';
+                    return `Contoh untuk tahap seterusnya: tambah ${s.qty.toLocaleString('en-MY')} ${kind} ${s.name} (CV +${fmt(s.additionalCV)}).`;
+                }
+                function render(r) {
+                    $('first').textContent = fmt(r.firstPayout);
+                    $('cv').textContent = fmt(r.cv);
+                    $('units').textContent = Number(r.units).toLocaleString('en-MY');
+                    $('packages').textContent = Number(r.packages).toLocaleString('en-MY');
+                    $('recurring').textContent = r.collection.ready ? fmt(r.collection.monthly) : '—';
+                    if (r.role === 'BA') {
+                        $('breakdown').innerHTML = breakRow('PSI · 4% daripada CV', r.psi, 'Jualan bulan ini') + breakRow('PSB · ' + pct(r.psbRate), r.psb, nextText(r.psbNext)) + breakRow('PSVI · Volume Bonus', r.psvi, nextText(r.psviNext));
+                    } else {
+                        $('breakdown').innerHTML = breakRow('TPI · ' + pct(r.tpiRate) + ' daripada CV pasukan', r.tpi, nextText(r.tpiNext));
+                    }
+                    const name = r.role === 'BA' ? 'PSCI' : 'OCI';
+                    const c = r.collection;
+                    $('collectionNote').textContent = c.ready ? `${name}: ${pct(c.rate)} × ${fmt(c.amount)} = ${fmt(c.monthly)}. ${c.note} Anggaran berasingan bagi bulan yang dinyatakan.` : c.note;
+                    $('goals').innerHTML = r.target.length ? r.target.map(g => g.possible ? `<div class="goal-row"><div><strong>${safe(g.name)}</strong><small>${Number(g.units).toLocaleString('en-MY')} unit · CV ${fmt(g.cv)}</small></div><div class="right"><b>${g.qty.toLocaleString('en-MY')} ${g.units > g.qty ? 'pakej' : 'unit'}</b><small>${fmt(g.commission)}</small></div></div>` : `<div class="goal-row"><strong>${safe(g.name)}</strong><small>Sasaran melebihi had pengiraan</small></div>`).join('') : '<p class="empty">Masukkan sasaran melebihi RM0.</p>';
+                }
+                function copy() {
+                    if (!latest)
+                        return;
+                    const r = latest;
+                    let lines = [`RG | Singer Commission Calculator`, `Peranan: ${r.role}`, `CV: ${fmt(r.cv)}`, `Jumlah unit penyaman udara: ${r.units}`, `Jumlah jualan / pakej: ${r.packages}`];
+                    if (r.role === 'BA')
+                        lines.push(`PSI: ${fmt(r.psi)}`, `PSB (${pct(r.psbRate)}): ${fmt(r.psb)}`, `PSVI: ${fmt(r.psvi)}`, `Anggaran komisen jualan awal: ${fmt(r.firstPayout)}`);
+                    else
+                        lines.push(`TPI (${pct(r.tpiRate)}): ${fmt(r.tpi)}`);
+                    if (r.collection.ready)
+                        lines.push(`${r.role === 'BA' ? 'PSCI' : 'OCI'} anggaran bulanan: ${fmt(r.collection.monthly)}`);
+                    lines.push('Anggaran sahaja. Tertakluk pada terma dan pengesahan syarikat.');
+                    const str = lines.join('\n');
+                    if (navigator.clipboard && navigator.clipboard.writeText)
+                        navigator.clipboard.writeText(str).then( () => {
+                            const old = $('copyBtn').textContent;
+                            $('copyBtn').textContent = 'Disalin ✓';
+                            setTimeout( () => $('copyBtn').textContent = old, 1500)
+                        }
+                        ).catch( () => fallbackCopy(str));
+                    else
+                        fallbackCopy(str)
+                }
+                function fallbackCopy(str) {
+                    const t = document.createElement('textarea');
+                    t.value = str;
+                    t.style.position = 'fixed';
+                    t.style.opacity = '0';
+                    document.body.appendChild(t);
+                    t.select();
+                    try {
+                        if (!document.execCommand('copy'))
+                            throw Error('Copy not permitted');
+                        $('copyBtn').textContent = 'Disalin ✓';
+                        setTimeout( () => $('copyBtn').textContent = 'Salin Ringkasan', 1500)
+                    } catch (e) {
+                        showError('Sila salin angka daripada ringkasan di atas.')
+                    }
+                    t.remove()
+                }
+                $('baBtn').setAttribute('aria-pressed', 'true');
+                $('blBtn').setAttribute('aria-pressed', 'false');
+                $('baBtn').addEventListener('click', () => setRole('BA'));
+                $('blBtn').addEventListener('click', () => setRole('BL'));
+                $('resetBtn').addEventListener('click', () => {
+                    for (const p of products)
+                        $('qty_' + p.id).value = 0;
+                    ['collection', 'paying'].forEach(id => $(id).value = '');
+                    schedule()
+                }
+                );
+                ['collection', 'paying', 'target'].forEach(id => $(id).addEventListener('input', schedule));
+                $('copyBtn').addEventListener('click', copy);
+                $('printBtn').addEventListener('click', () => window.print());
+                // Mula hanya selepas backend RG Access Guard meluluskan sesi.
+                window.RG_bootCalculator = function(verifiedSession, initialProducts) {
+                    if (!Array.isArray(initialProducts) || !initialProducts.length) {
+                        showError('Senarai produk tidak tersedia. Sila cuba semula.');
+                        return;
+                    }
+                    window.RG_guardSession = verifiedSession;
+                    products = initialProducts;
+                    buildProducts();
+                    calculate();
+                };
+            }
+            )();
+        </script>
+
+<script>
+(()=>{'use strict';
+ const KEY='RG_ACCESS_CALCULATOR_SESSION_V1';
+ const KICKSTART_KEY='RG_ACCESS_KICKSTART_SESSION_V1';
+ const sessionPattern=/^(?:RGA1|RGA2)\.[0-9a-f]{64}$/;
+ const handoffPattern=/^RGH1\.[0-9a-f]{64}$/;
+ const $=id=>document.getElementById(id);
+ const gate=$('rgAccessGate'),root=$('rgCalcRoot'),msg=$('rgAccessMessage');
+ const login=$('rgStartVerify'),panel=$('rgVerifyPanel'),bot=$('rgBotLink');
+ const otp=$('rgOtpCode'),verify=$('rgVerifyCode'),cancel=$('rgCancelVerify'),retry=$('rgRetrySession');
+ const joinForm=$('rgJoinForm'),joinInput=$('rgJoinToken');
+ const tokenPattern=/^(?:RG-[A-HJ-NP-Z2-9]{8}-[A-HJ-NP-Z2-9]{8}|JOIN-[0-9A-F]{12}-[0-9A-F]{12})$/;
+ let session='',challenge='',working=false,approved=false,lastCheck=0,storageReady=false;
+ const vaultUrl=String(window.SC_VAULT_JOIN_URL||'').trim();
+
+ function tell(s,err=false){msg.textContent=s||'';msg.hidden=!s;msg.className=err?'rg-message rg-error':'rg-message';}
+ function busy(b){working=!!b;login.disabled=!!b;verify.disabled=!!b;retry.disabled=!!b;cancel.disabled=!!b;}
+ function showGate(text,err=false){approved=false;window.RG_guardSession='';root.hidden=true;root.setAttribute('aria-hidden','true');gate.hidden=false;if(text!==undefined)tell(text,err);}
+ function getKey(k){try{return localStorage.getItem(k)||'';}catch(_){return '';}}
+ function removeKey(k){try{localStorage.removeItem(k);}catch(_){}}
+ function store(v){
+   localStorage.setItem(KEY,v);
+   if(localStorage.getItem(KEY)!==v)throw Error('Sesi gagal disimpan.');
+   // Both apps use groupofsuccess.github.io as the same-origin GitHub host.
+   // Kick-Start already reads this key; sharing avoids a second OTP verification.
+   try{localStorage.setItem(KICKSTART_KEY,v);}catch(_){}
+ }
+ function expired(t){return /Sesi (tidak sah|tidak ditemui|tamat)|dibatalkan|tidak lagi aktif|Pengaktifan tidak sah|Vault telah dibatalkan|Peranan telah berubah/i.test(String(t||''));}
+ function unlock(v,products){
+   session=v;approved=true;panel.hidden=true;login.hidden=false;retry.hidden=true;
+   gate.hidden=true;root.hidden=false;root.removeAttribute('aria-hidden');tell('');
+   if(!window.RG_guardSession || window.RG_guardSession!==v){window.RG_bootCalculator(v,products);}
+ }
+ function check(v){
+   if(working)return;
+   session=v;busy(true);tell('Mengesahkan sesi yang disimpan…');
+   window.SC_API.call('CG_openCalculator',[v]).then(out=>{
+     if(out && out.ok && Array.isArray(out.products)){
+       try{store(v);}catch(_){}
+       unlock(v,out.products);return;
+     }
+     const reason=String(out&&out.message||'Sesi tidak dapat disahkan.');
+     if(expired(reason)){
+       if(getKey(KEY)===v)removeKey(KEY);
+       if(getKey(KICKSTART_KEY)===v)removeKey(KICKSTART_KEY);
+       session='';
+     }else retry.hidden=false;
+     const other=[getKey(KEY),getKey(KICKSTART_KEY)].find(candidate=>
+       sessionPattern.test(candidate)&&candidate!==v);
+     if(other){busy(false);setTimeout(()=>check(other),0);return;}
+     showGate(reason,true);
+   }).catch(err=>{showGate(err&&err.message||'Pengesahan terganggu. Cuba semula.',true);retry.hidden=!session;})
+     .finally(()=>busy(false));
+ }
+ window.RG_accessDenied=reason=>{
+   const text=String(reason||'Akses Calculator ditolak.');
+   if(expired(text)){
+     if(getKey(KEY)===session)removeKey(KEY);
+     if(getKey(KICKSTART_KEY)===session)removeKey(KICKSTART_KEY);
+     session='';retry.hidden=true;
+   }else retry.hidden=false;
+   showGate(text.replace(/^RG Access Guard:\s*/,''),true);
+ };
+ function authFail(err){busy(false);tell(err&&err.message||'Sambungan pengesahan terganggu. Cuba lagi.',true);}
+ function begin(){
+   if(working || approved)return;
+   if(!window.SC_API || !window.SC_API.isReady()){tell('Sambungan backend belum ditetapkan dalam config.js.',true);return;}
+   busy(true);tell('Menyediakan pengesahan keahlian Vault…');
+   window.SC_API.call('CG_unifiedStart',[]).then(out=>{
+     busy(false);
+     if(!out||!out.ok||!/^[a-f0-9]{32}$/.test(String(out.challenge||''))||
+       !/^https:\/\/t\.me\/[A-Za-z0-9_]{5,32}\?start=rgua_[a-f0-9]{32}$/.test(String(out.telegramUrl||''))){
+       tell(out&&out.message||'Pengesahan tidak tersedia.',true);return;
+     }
+     challenge=out.challenge;bot.href=out.telegramUrl;otp.value='';
+     panel.hidden=false;login.hidden=true;
+     tell('Buka bot Telegram dan masukkan kod enam digit yang dihantar kepada akaun anda.');
+   }).catch(authFail);
+ }
+ function verifyOtp(){
+   if(working || !challenge)return;
+   const code=otp.value.replace(/\D/g,'');
+   if(!/^[0-9]{6}$/.test(code)){tell('Masukkan kod enam digit daripada bot Telegram.',true);return;}
+   busy(true);tell('Mengesahkan identiti dan keahlian Vault…');
+   window.SC_API.call('CG_unifiedVerify',[challenge,code]).then(out=>{
+     if(!out||!out.ok||!sessionPattern.test(String(out.session||''))){
+       busy(false);tell(out&&out.message||'Pengesahan tidak berjaya.',true);return;
+     }
+     challenge='';otp.value='';panel.hidden=true;
+     try{store(out.session);}catch(_){busy(false);tell('Sesi disahkan tetapi pelayar menyekat penyimpanan. Semak tetapan pelayar.',true);return;}
+     busy(false);check(out.session); // Opens Calculator directly: no intermediate launch button.
+   }).catch(authFail);
+ }
+ login.addEventListener('click',begin);
+ verify.addEventListener('click',verifyOtp);
+ otp.addEventListener('input',()=>{otp.value=otp.value.replace(/\D/g,'').slice(0,6);});
+ otp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();verifyOtp();}});
+ cancel.addEventListener('click',()=>{if(working)return;challenge='';otp.value='';panel.hidden=true;login.hidden=false;tell('');});
+ joinForm.addEventListener('submit',e=>{e.preventDefault();
+   const token=String(joinInput.value||'').trim().toUpperCase();
+   if(!tokenPattern.test(token)){tell('Format Token Code tidak sah.',true);return;}
+   if(!/^https:\/\/[A-Za-z0-9-]+\.github\.io\/[A-Za-z0-9_.~/-]*\/?$/.test(vaultUrl)){
+     tell('Pautan RG Access Guard belum dikonfigurasi. Hubungi Leader.',true);return;
+   }
+   // Fragment only: Token Code is not transmitted in the HTTP request to GitHub.
+   location.assign(vaultUrl.replace(/\/?$/,'/')+'#token='+encodeURIComponent(token));
+ });
+ retry.addEventListener('click',()=>{if(!working && session)check(session);});
+ try{localStorage.setItem('__rg_calc_probe__','1');storageReady=localStorage.getItem('__rg_calc_probe__')==='1';localStorage.removeItem('__rg_calc_probe__');}
+ catch(_){storageReady=false;}
+ if(!storageReady)tell('Pelayar menyekat simpanan sesi. Gunakan pelayar biasa untuk mengaktifkan akses.',true);
+ // Legacy single-use Access Guard handoff from a previously verified tool.
+ const ticket=(()=>{const m=/^#rg_handoff=(RGH1\.[a-f0-9]{64})$/.exec(String(location.hash||''));
+   if(m){try{history.replaceState(null,'',location.pathname+location.search);}catch(_){}return m[1];}return '';})();
+ if(handoffPattern.test(ticket)){
+   busy(true);tell('Mengesahkan tiket akses RG Access Guard…');
+   window.SC_API.call('CG_acceptHandoff',[ticket]).then(out=>{
+     busy(false);
+     if(out&&out.ok&&sessionPattern.test(String(out.session||''))){
+       try{store(out.session);}catch(_){tell('Sesi diterima tetapi tidak dapat disimpan.',true);return;}
+       check(out.session);return;
+     }
+     const fallback=getKey(KEY)||getKey(KICKSTART_KEY);
+     if(sessionPattern.test(fallback)){check(fallback);return;}
+     tell(out&&out.message||'Tiket tamat tempoh. Sahkan keahlian Vault.',true);
+   }).catch(authFail);
+ }else{
+   // One central identity: reuse Kick-Start's valid session on the same GitHub origin.
+   const own=getKey(KEY),kick=getKey(KICKSTART_KEY);
+   const value=[own,kick].find(x=>sessionPattern.test(x))||'';
+   if(value)check(value);else if(own && !sessionPattern.test(own))removeKey(KEY);
+ }
+ function recheck(){
+   if(document.hidden||!approved||working||!session||Date.now()-lastCheck<10000)return;
+   lastCheck=Date.now();
+   window.SC_API.call('CG_validateSession',[session]).then(out=>{
+     if(!out||!out.ok) window.RG_accessDenied(out&&out.message||'Sesi tidak dapat disahkan.');
+   }).catch(()=>showGate('Sambungan pengesahan terganggu. Cuba semula.',true));
+ }
+ window.addEventListener('focus',recheck);
+ document.addEventListener('visibilitychange',recheck);
+ setInterval(recheck,120000);
+})();
+</script>
+
+    </body>
+</html>
