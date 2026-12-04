@@ -1,5 +1,5 @@
 /* RG Calculator — RPC cross-origin tanpa pelayan/proksi pihak ketiga.
- * POST text/plain/no-cors + JSONP receipt. Hanya nama fungsi yang
+ * POST text/plain/no-cors + GET Fetch tanpa kuki. Hanya nama fungsi yang
  * dibenarkan di backend GAS boleh dipanggil.
  */
 (()=>{'use strict';
@@ -12,24 +12,36 @@
     const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);
     return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
   }
-  function jsonp(params, timeout=15000){
+  async function readCallback(url, cb, timeout=15000){
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),timeout);
+    try{
+      const response=await fetch(url.toString(),{
+        method:'GET',mode:'cors',credentials:'omit',redirect:'follow',
+        cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal
+      });
+      if(!response.ok)throw new Error('Backend Google mengembalikan HTTP '+response.status+'.');
+      const text=(await response.text()).trim();
+      const prefix=cb+'(';
+      if(!text.startsWith(prefix)||!text.endsWith(');'))
+        throw new Error('Format respons backend tidak sah. Semak deployment /exec.');
+      let data;
+      try{data=JSON.parse(text.slice(prefix.length,-2));}
+      catch(_){throw new Error('Data respons backend tidak sah.');}
+      return data;
+    }catch(err){
+      if(err&&err.name==='AbortError')throw new Error('Sambungan backend mengambil masa terlalu lama.');
+      if(err instanceof TypeError)throw new Error('Fetch tanpa kuki gagal. Semak CORS, rangkaian atau pengalihan Google dalam tab Network.');
+      throw err;
+    }finally{clearTimeout(timer);}
+  }
+  function readReceipt(params, timeout=15000){
     assertConfig();
-    return new Promise((resolve,reject)=>{
-      const cb='SC_jsonp_'+requestId();
-      const url=new URL(BASE);
-      url.searchParams.set('sc_jsonp','v1');url.searchParams.set('callback',cb);
-      for(const [k,v] of Object.entries(params||{}))url.searchParams.set(k,String(v));
-      const el=document.createElement('script');let ended=false;
-      const done=(err,obj)=>{
-        if(ended)return;ended=true;clearTimeout(timer);el.remove();
-        try{delete window[cb];}catch(_){window[cb]=undefined;}
-        if(err)reject(err);else resolve(obj);
-      };
-      const timer=setTimeout(()=>done(new Error('Sambungan API mengambil masa terlalu lama.')),timeout);
-      window[cb]=obj=>done(null,obj);
-      el.onerror=()=>done(new Error('Tidak dapat menghubungi backend Calculator. Semak URL /exec dan deployment.'));
-      el.src=url.toString();document.head.appendChild(el);
-    });
+    const cb='SC_jsonp_'+requestId();
+    const url=new URL(BASE);
+    url.searchParams.set('sc_jsonp','v1');url.searchParams.set('callback',cb);
+    for(const [k,v] of Object.entries(params||{}))url.searchParams.set(k,String(v));
+    return readCallback(url,cb,timeout);
   }
   async function call(method,args=[]){
     assertConfig();
@@ -44,11 +56,11 @@
       headers:{'Content-Type':'text/plain;charset=UTF-8'},body
     }).catch(()=>{/* A redirect may be opaque; poll for actual server receipt. */});
     const deadline=Date.now()+70000;
-    let meta=null;
+    let meta=null, transportFailures=0;
     while(Date.now()<deadline){
       await new Promise(r=>setTimeout(r,900));
-      try{meta=await jsonp({sc_id:id},17000);}catch(err){
-        if(Date.now()+2000>=deadline)throw err;
+      try{meta=await readReceipt({sc_id:id},17000);transportFailures=0;}catch(err){
+        if(++transportFailures>=2||Date.now()+2000>=deadline)throw err;
         continue;
       }
       if(meta && meta.ready)break;
@@ -57,12 +69,12 @@
     if(meta.ok===false)throw new Error(meta.error||'Permintaan gagal.');
     if(!Number.isInteger(meta.parts)||meta.parts<1||meta.parts>95)throw new Error('Format respons backend tidak sah.');
     // Ambil sehingga empat ketul serentak, tetapi kekalkan susunan asal.
-    // Ini mengurangkan tempoh muat data besar tanpa mengubah protokol JSONP.
+    // Ini mengurangkan tempoh muat data besar tanpa mengubah format respons backend.
     const chunks=new Array(meta.parts);
     for(let offset=0;offset<meta.parts;offset+=4){
       const indices=Array.from({length:Math.min(4,meta.parts-offset)},(_,i)=>offset+i);
       const batch=await Promise.all(indices.map(async i=>{
-        const part=await jsonp({sc_id:id,sc_part:i},17000);
+        const part=await readReceipt({sc_id:id,sc_part:i},17000);
         if(!part||!part.ready||typeof part.part!=='string')throw new Error('Sebahagian respons telah tamat tempoh. Sila cuba lagi.');
         return [i,part.part];
       }));
@@ -75,5 +87,5 @@
     return reply.value;
   }
 
-  window.SC_API=Object.freeze({call,checkConnection:async()=>{const r=await jsonp({sc_id:'00000000000000000000000000000000'},10000);return !!(r&&typeof r.ready==='boolean');},isReady:()=>VALID.test(BASE)});
+  window.SC_API=Object.freeze({call,checkConnection:async()=>{const r=await readReceipt({sc_id:'00000000000000000000000000000000'},10000);return !!(r&&typeof r.ready==='boolean');},isReady:()=>VALID.test(BASE)});
 })();
