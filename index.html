@@ -5,6 +5,11 @@
         
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <title>RG | Singer Commission Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
         <style>
             :root {
                 --ink: #201b22;
@@ -1106,7 +1111,36 @@
             .product-group-label:first-child { border-top: 0; padding-top: 2px; margin-top: 0 }
             @media print { .product-group-label { break-after: avoid } }
 
-        </style>
+        
+/* RG Access Guard — shared visual system, presentation only (v9).
+   Font, border, radius, spacing and colors match Kick-Start's access gateway. */
+:root{--rg-guard-bg:#f6f7fa;--rg-guard-ink:#28222a;--rg-guard-muted:#746b73;--rg-guard-accent:#a51f36;--rg-guard-edge:#e8dfe2;--rg-guard-shadow:0 17px 40px #41253210;}
+
+/* RG Access Guard — same login design as Kick-Start; calculator application untouched. */
+.rg-gate{max-width:540px;margin:7vh auto 30px;padding:30px;background:#fff;border:1px solid var(--rg-guard-edge);border-radius:22px;box-shadow:var(--rg-guard-shadow);color:var(--rg-guard-ink);font-family:'Google Sans','Google Sans Flex',Arial,sans-serif;-webkit-font-smoothing:antialiased;}
+body:has(#rgAccessGate:not([hidden])){background:var(--rg-guard-bg)}
+.rg-gate .brand{display:block;font-size:11px;font-weight:800;letter-spacing:.15em;color:#9d2344;text-transform:uppercase}
+.rg-gate h1{font-size:27px;line-height:1.2;letter-spacing:-.7px;margin:17px 0 12px;color:var(--rg-guard-ink)}
+.rg-gate p{font-size:14px;line-height:1.68;color:var(--rg-guard-muted);margin:0 0 17px}
+.rg-gate label{font-size:13px;font-weight:700;margin:16px 0 8px}
+.rg-gate input{padding:13px;border-radius:11px;border:1px solid #ded5dc;font:600 14px ui-monospace,monospace}
+.rg-gate button,.rg-gate .rg-link{padding:15px 14px;min-height:48px;border-radius:11px;font-family:'Google Sans','Google Sans Flex',Arial,sans-serif;background:var(--rg-guard-accent);color:#fff;font-size:15px;font-weight:750;border:0;}
+.rg-gate button.rg-quiet,.rg-gate button.rg-retry{background:#f8f1f3;color:#78253e;border:0}
+.rg-gate .rg-verify{border-top:1px solid #ebdfe4;border-bottom:0;border-left:0;border-right:0;border-radius:0;background:#fff;padding:16px 0 0;margin:17px 0 0}
+.rg-gate .rg-message{background:#f8ebef;color:#892743;padding:12px;border-radius:10px;font-size:13px;line-height:1.55}
+.rg-gate .rg-message.rg-error{background:#f8ebef;color:#892743}
+.rg-gate details{border-top:1px solid #ebdfe4;margin-top:23px;padding-top:16px}
+.rg-gate summary{font-size:14px;font-weight:750;color:#753043}
+.rg-gate details p{font-size:12px;line-height:1.7;margin-top:10px}
+.rg-gate .rg-help{font-size:12px;color:#847984;line-height:1.72;margin-top:19px}
+.rg-gate button:focus-visible,.rg-gate a:focus-visible{outline:3px solid #e7b1be;outline-offset:2px}
+@media(max-width:560px){.rg-gate{margin:5vh 12px 20px;padding:23px 19px}.rg-gate h1{font-size:24px}}
+
+/* Tunjuk bantuan rangkaian hanya apabila panggilan gagal. */
+.rg-gate .rg-net-help{margin:13px 0 0;padding:13px;background:#f9fafb;border:1px solid #e8dfe2;border-radius:12px}
+.rg-gate .rg-net-help p{font-size:12px;line-height:1.6;margin:0 0 9px}
+.rg-gate .rg-net-help button{font-size:12px;padding:10px;min-height:38px;margin:4px 0 8px}
+</style>
     </head>
     <body>
         <section id="rgAccessGate" class="rg-gate" aria-label="Pengesahan RG Access Guard">
@@ -1115,6 +1149,11 @@
           <p>Aplikasi ini untuk ahli Sales &amp; Marketing Vault. Ahli sedia ada boleh mengesahkan keahlian tanpa Token Code.</p>
           <button id="rgStartVerify" type="button">Sahkan Keahlian Vault</button>
           <div id="rgAccessMessage" class="rg-message" role="status" aria-live="polite" hidden></div>
+          <section id="rgNetHelp" class="rg-net-help" hidden aria-label="Semakan sambungan backend">
+            <p>Sambungan backend terganggu. Semak tetapan Apps Script atau cuba rangkaian lain.</p>
+            <button id="rgNetCheck" class="rg-retry" type="button">Uji Sambungan Backend</button>
+            <p id="rgNetResult" role="status" aria-live="polite"></p>
+          </section>
           <div id="rgVerifyPanel" class="rg-verify" hidden>
             <p>Untuk pengesahan pertama, buka bot Telegram dan masukkan kod enam digit yang dihantar kepada akaun anda.</p>
             <a id="rgBotLink" class="rg-link" target="_blank" rel="noopener noreferrer" href="#">Buka Bot Telegram</a>
@@ -1601,7 +1640,18 @@
  let session='',challenge='',working=false,approved=false,lastCheck=0,storageReady=false;
  const vaultUrl=String(window.SC_VAULT_JOIN_URL||'').trim();
 
- function tell(s,err=false){msg.textContent=s||'';msg.hidden=!s;msg.className=err?'rg-message rg-error':'rg-message';}
+ function tell(s,err=false){msg.textContent=s||'';msg.hidden=!s;msg.className=err?'rg-message rg-error':'rg-message';
+  const diagnostic=/backend|API|sambungan|menghubungi|respons|deployment|URL \/exec/i.test(String(s||''));
+  $('rgNetHelp').hidden=!(err&&diagnostic);
+  if(!diagnostic)$('rgNetResult').textContent='';
+ }
+ $('rgNetCheck').addEventListener('click',async()=>{
+  const b=$('rgNetCheck'),result=$('rgNetResult');b.disabled=true;result.textContent='Menyemak sambungan GET backend…';
+  try{const good=await window.SC_API.checkConnection();
+    result.textContent=good?'Backend boleh dihubungi (GET). Jika akses masih gagal, semak deployment POST dan izin web app.':'Backend tidak memberikan respons yang dijangka. Semak URL /exec dan deployment.';
+  }catch(_){result.textContent='Backend tidak dapat dihubungi dari pelayar ini. Cuba hotspot telefon atau rangkaian lain, kemudian semak URL /exec dan deployment.';}
+  finally{b.disabled=false;}
+ });
  function busy(b){working=!!b;login.disabled=!!b;verify.disabled=!!b;retry.disabled=!!b;cancel.disabled=!!b;}
  function showGate(text,err=false){approved=false;window.RG_guardSession='';root.hidden=true;root.setAttribute('aria-hidden','true');gate.hidden=false;if(text!==undefined)tell(text,err);}
  function getKey(k){try{return localStorage.getItem(k)||'';}catch(_){return '';}}
