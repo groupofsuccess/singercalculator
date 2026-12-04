@@ -1118,7 +1118,15 @@
 
 /* RG Access Guard — same login design as Kick-Start; calculator application untouched. */
 .rg-gate{max-width:540px;margin:7vh auto 30px;padding:30px;background:#fff;border:1px solid var(--rg-guard-edge);border-radius:22px;box-shadow:var(--rg-guard-shadow);color:var(--rg-guard-ink);font-family:'Google Sans','Google Sans Flex',Arial,sans-serif;-webkit-font-smoothing:antialiased;}
-body:has(#rgAccessGate:not([hidden])){background:var(--rg-guard-bg)}
+/* v9.2: warna asas kanvas penuh, termasuk margin luar kad.
+   Kekalkan latar asal Calculator selepas akses disahkan. */
+html{background:var(--rg-guard-bg,#f6f7fa)}
+html:has(#rgAccessGate[hidden]){background:var(--bg)}
+body:has(#rgAccessGate:not([hidden])){
+  display:flow-root;
+  min-height:100vh;
+  background:var(--rg-guard-bg,#f6f7fa);
+}
 .rg-gate .brand{display:block;font-size:11px;font-weight:800;letter-spacing:.15em;color:#9d2344;text-transform:uppercase}
 .rg-gate h1{font-size:27px;line-height:1.2;letter-spacing:-.7px;margin:17px 0 12px;color:var(--rg-guard-ink)}
 .rg-gate p{font-size:14px;line-height:1.68;color:var(--rg-guard-muted);margin:0 0 17px}
