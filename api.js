@@ -75,5 +75,5 @@
     return reply.value;
   }
 
-  window.SC_API=Object.freeze({call,isReady:()=>VALID.test(BASE)});
+  window.SC_API=Object.freeze({call,checkConnection:async()=>{const r=await jsonp({sc_id:'00000000000000000000000000000000'},10000);return !!(r&&typeof r.ready==='boolean');},isReady:()=>VALID.test(BASE)});
 })();
