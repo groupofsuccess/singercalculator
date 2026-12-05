@@ -1108,6 +1108,8 @@
                 font-weight: 800;
                 letter-spacing: .2px
             }
+            .product-filter-hidden{display:none!important}
+            @media print { .product-filter-hidden.product{display:grid!important} .product-filter-hidden.product-group-label{display:block!important} }
             .product-group-label:first-child { border-top: 0; padding-top: 2px; margin-top: 0 }
             @media print { .product-group-label { break-after: avoid } }
 
@@ -1225,6 +1227,8 @@ body:has(#rgAccessGate:not([hidden])){
                             </div>
                             <button class="btn" id="resetBtn" type="button">Kosongkan</button>
                         </div>
+                        <div class="notice info" style="margin:0 0 14px">33 pilihan jualan. Harga dan CV mengikut dokumen HQ. Bagi produk selain KoolMan, komisen menggunakan kadar skim sedia ada sebagai simulasi kerana kadar khusus belum disahkan.</div>
+                        <div class="field" style="margin-bottom:12px"><label for="productGroup">Kategori produk</label><select id="productGroup" style="width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--ink)"><option value="">Semua kategori</option></select><p class="footnote">Semua kuantiti yang dimasukkan kekal dikira walaupun kategori ditukar.</p></div>
                         <div id="products">
                             <p class="empty">Memuatkan senarai produk…</p>
                         </div>
@@ -1252,7 +1256,7 @@ body:has(#rgAccessGate:not([hidden])){
                                 </div>
                             </div>
                             <p class="bonus-note" id="monthlyRule">BA: Kadar PSCI ialah 2% apabila sekurang-kurangnya 75% akaun membuat bayaran, atau 2.5% apabila mencapai 92%.</p>
-                            <p class="bonus-note">Masukkan kutipan sebenar bulan ini sahaja. Biarkan kosong jika data belum tersedia. Insentif ini dikira berasingan daripada komisen jualan.</p>
+                            <p class="bonus-note">Masukkan kutipan sebenar bulan ini bagi akaun yang layak di bawah skim komisen. Biarkan kosong jika data atau kelayakan belum disahkan. Insentif ini dikira berasingan daripada komisen jualan.</p>
                         </div>
                     </details>
                     <section class="panel">
@@ -1266,7 +1270,7 @@ body:has(#rgAccessGate:not([hidden])){
                             <label for="target">Sasaran komisen (RM)</label>
                             <input id="target" type="number" min="0" step="100" value="5000">
                         </div>
-                        <p class="footnote" id="goalHelp">Setiap baris ialah simulasi jualan satu jenis produk sahaja; Combo/Trio dikira mengikut bilangan pakej. Sasaran BA tidak termasuk PSCI bulanan.</p>
+                        <p class="footnote" id="goalHelp">Setiap baris ialah simulasi jualan satu jenis produk sahaja; Combo/Trio dikira mengikut bilangan pakej. Sasaran BA tidak termasuk PSCI bulanan. Kadar produk selain KoolMan belum disahkan.</p>
                         <div class="goal" id="goals">
                             <p class="empty">Sedang mengira sasaran…</p>
                         </div>
@@ -1303,7 +1307,7 @@ body:has(#rgAccessGate:not([hidden])){
                                 <strong id="packages">0</strong>
                             </div>
                         </div>
-                        <div id="provisionalNote" class="notice" role="status" hidden>Jualan Philips 65” termasuk dalam simulasi menggunakan kadar komisen sedia ada. Kadar BossKUU tidak dinyatakan dalam dokumen pelancaran; semak dengan HQ. Jumlah ini bukan pengesahan komisen rasmi.</div>
+                        <div id="provisionalNote" class="notice" role="status" hidden>Produk selain KoolMan termasuk dalam simulasi kadar komisen sedia ada. Jumlah, kadar bonus dan ambang CV gabungan belum disahkan oleh HQ.</div>
                         <div class="breakdown" id="breakdown"></div>
                         <div id="collectionNote" class="notice info">Masukkan jumlah kutipan dan peratus akaun yang membayar untuk melihat anggaran insentif bulanan.</div>
                         <div class="actions">
@@ -1326,7 +1330,7 @@ body:has(#rgAccessGate:not([hidden])){
                                 <div class="term-row">
                                     <dt>CV</dt>
                                     <dd>
-                                        <b>Contract Value (nilai kontrak).</b> Nilai yang digunakan untuk mengira komisen. Bagi unit tunggal: bayaran bulanan × tempoh kontrak (bulan). Untuk Combo dan Trio, nilai TV percuma ditolak daripada CV.
+                                        <b>Contract Value (nilai kontrak).</b> Nilai yang digunakan untuk mengira komisen. Bagi unit tunggal: jumlah semua ansuran sepanjang kontrak, termasuk ansuran berperingkat. Untuk Combo dan Trio KoolMan, nilai TV percuma ditolak daripada CV.
                                     </dd>
                                 </div>
                                 <div class="group-title">Business Agent (BA)</div>
@@ -1446,13 +1450,16 @@ body:has(#rgAccessGate:not([hidden])){
                 function buildProducts() {
                     let lastGroup = '';
                     $('products').innerHTML = products.map(p => {
-                        const group = p.id === 'philips65' ? 'Smart TV' : p.id.startsWith('combo') ? 'Combo · 2 unit + TV 32 inci'
-                            : p.id.startsWith('trio') ? 'Trio · 3 unit + TV 43 inci'
-                            : 'Unit tunggal · Penyaman udara';
-                        const heading = group === lastGroup ? '' : `<div class="product-group-label">${safe(group)}</div>`;
+                        const group = p.group || (p.id === 'philips65' ? 'Smart TV' : p.id.startsWith('combo') ? 'Combo · 2 unit + TV 32 inci' : p.id.startsWith('trio') ? 'Trio · 3 unit + TV 43 inci' : 'S KoolMan Inverter');
+                        const price = p.promoMonths ? `${fmt(p.monthly)}/bulan (bulan 1–${p.promoMonths}) · ${fmt(p.regularMonthly)}/bulan (bulan ${p.promoMonths+1}–${p.months})` : `${fmt(p.monthly)}/bulan${p.months ? ` · ${Number(p.months)} bulan` : ''}`;
+                        const heading = group === lastGroup ? '' : `<div class="product-group-label" data-product-group="${safe(group)}">${safe(group)}</div>`;
                         lastGroup = group;
-                        return heading + `<div class="product"><div><strong>${safe(p.name)}</strong><small>${safe(p.detail)} · ${fmt(p.monthly)}/bulan${p.months ? ` · ${Number(p.months)} bulan` : ''} · CV ${fmt(p.cv)}/${p.units>1?'pakej':'unit'}${p.provisional?'<br><span style="color:#77501d">Simulasi kadar komisen sedia ada · semak dengan HQ</span>':''}</small></div><div class="qty"><button type="button" data-step="-1" data-id="${p.id}" aria-label="Kurangkan satu ${safe(p.name)}">−</button><input type="number" inputmode="numeric" min="0" max="100000" step="1" id="qty_${p.id}" value="0" aria-label="Bilangan ${safe(p.name)}"><button type="button" data-step="1" data-id="${p.id}" aria-label="Tambah satu ${safe(p.name)}">+</button></div></div>`;
+                        return heading + `<div class="product" data-product-group="${safe(group)}"><div><strong>${safe(p.name)}</strong><small>${safe(p.detail)} · ${safe(price)} · CV ${fmt(p.cv)}/${p.units>1?'pakej':'unit'}${p.promoMonths?'<br><span>Harga promosi bagi tawaran hingga 31 Disember 2026 (rujukan HQ).</span>':''}${p.provisional?'<br><span style="color:#77501d">Kadar komisen: simulasi · semak dengan HQ</span>':''}</small></div><div class="qty"><button type="button" data-step="-1" data-id="${p.id}" aria-label="Kurangkan satu ${safe(p.name)}">−</button><input type="number" inputmode="numeric" min="0" max="100000" step="1" id="qty_${p.id}" value="0" aria-label="Bilangan ${safe(p.name)}"><button type="button" data-step="1" data-id="${p.id}" aria-label="Tambah satu ${safe(p.name)}">+</button></div></div>`;
                     }).join('');
+                    const filter = $('productGroup');
+                    const groups = [...new Set([...$('products').querySelectorAll('[data-product-group]')].map(el=>el.dataset.productGroup))];
+                    filter.innerHTML = '<option value="">Semua kategori</option>'+groups.map(g=>`<option value="${safe(g)}">${safe(g)}</option>`).join('');
+                    filter.onchange = () => { for(const el of $('products').querySelectorAll('[data-product-group]')) el.classList.toggle('product-filter-hidden',!!filter.value && el.dataset.productGroup!==filter.value); };
                     $('products').addEventListener('click', e => {
                         const btn = e.target.closest('button[data-step]');
                         if (!btn)
@@ -1483,7 +1490,7 @@ body:has(#rgAccessGate:not([hidden])){
                     $('collectionLabel').textContent = ba ? 'Jumlah kutipan pelanggan (RM)' : 'Jumlah kutipan pelanggan pasukan (RM)';
                     $('monthlyIntro').textContent = ba ? 'PSCI berdasarkan kutipan pelanggan BA. Tekan untuk melihat.' : 'OCI berdasarkan kutipan pelanggan pasukan. Tekan untuk melihat.';
                     $('monthlyRule').textContent = ba ? 'BA: Kadar PSCI ialah 2% apabila sekurang-kurangnya 75% akaun membuat bayaran, atau 2.5% apabila mencapai 92%.' : 'BL: Kadar OCI ialah 1% apabila sekurang-kurangnya 72% akaun pasukan membuat bayaran, atau 1.5% apabila mencapai 90%.';
-                    $('goalHelp').textContent = ba ? 'Setiap baris mengandaikan satu jenis produk sahaja; Combo/Trio dikira mengikut pakej. Sasaran BA tidak termasuk PSCI.' : 'Setiap baris mengandaikan satu jenis produk bagi seluruh pasukan; Combo/Trio dikira mengikut pakej. Sasaran tidak termasuk OCI atau jualan peribadi BL.';
+                    $('goalHelp').textContent = ba ? 'Setiap baris mengandaikan satu jenis produk sahaja; Combo/Trio dikira mengikut pakej. Sasaran BA tidak termasuk PSCI. Kadar produk selain KoolMan belum disahkan.' : 'Setiap baris mengandaikan satu jenis produk bagi seluruh pasukan; Combo/Trio dikira mengikut pakej. Sasaran tidak termasuk OCI atau jualan peribadi BL. Kadar produk selain KoolMan belum disahkan.';
                     $('blNotice').style.display = ba ? 'none' : 'block';
                     schedule();
                 }
@@ -1551,6 +1558,7 @@ body:has(#rgAccessGate:not([hidden])){
                 }
                 function render(r) {
                     $('provisionalNote').hidden = !r.provisional;
+                    if (r.provisional) $('provisionalNote').textContent = 'Simulasi gabungan: produk selain KoolMan menggunakan kadar sedia ada yang belum disahkan untuk kategori tersebut. Jumlah dan ambang bonus gabungan bukan pengesahan HQ.' + (r.koolmanOnly ? ' Jika hanya jualan KoolMan dikira: CV '+fmt(r.koolmanOnly.cv)+'; komisen '+fmt(r.koolmanOnly.firstPayout)+'.' : '');
                     $('first').textContent = fmt(r.firstPayout);
                     $('cv').textContent = fmt(r.cv);
                     $('units').textContent = Number(r.units).toLocaleString('en-MY');
@@ -1577,7 +1585,7 @@ body:has(#rgAccessGate:not([hidden])){
                         lines.push(`TPI (${pct(r.tpiRate)}): ${fmt(r.tpi)}`);
                     if (r.collection.ready)
                         lines.push(`${r.role === 'BA' ? 'PSCI' : 'OCI'} anggaran bulanan: ${fmt(r.collection.monthly)}`);
-                    if (r.provisional) lines.push('Termasuk simulasi Philips 65” menggunakan kadar sedia ada; kadar komisen BossKUU perlu disemak dengan HQ.');
+                    if (r.provisional) { lines.push('Simulasi gabungan: kadar komisen produk selain KoolMan dan ambang bonus gabungan belum disahkan HQ.'); if(r.koolmanOnly) lines.push('KoolMan sahaja: CV '+fmt(r.koolmanOnly.cv)+'; komisen '+fmt(r.koolmanOnly.firstPayout)); }
                     lines.push('Anggaran sahaja. Tertakluk pada terma dan pengesahan syarikat.');
                     const str = lines.join('\n');
                     if (navigator.clipboard && navigator.clipboard.writeText)
