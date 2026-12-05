@@ -1291,7 +1291,7 @@ body:has(#rgAccessGate:not([hidden])){
                                 <strong id="cv">RM0.00</strong>
                             </div>
                             <div class="metric">
-                                <span>Jumlah unit penyaman udara</span>
+                                <span>Jumlah unit produk</span>
                                 <strong id="units">0</strong>
                             </div>
                             <div class="metric">
@@ -1303,6 +1303,7 @@ body:has(#rgAccessGate:not([hidden])){
                                 <strong id="packages">0</strong>
                             </div>
                         </div>
+                        <div id="provisionalNote" class="notice" role="status" hidden>Jualan Philips 65” termasuk dalam simulasi menggunakan kadar komisen sedia ada. Kadar BossKUU tidak dinyatakan dalam dokumen pelancaran; semak dengan HQ. Jumlah ini bukan pengesahan komisen rasmi.</div>
                         <div class="breakdown" id="breakdown"></div>
                         <div id="collectionNote" class="notice info">Masukkan jumlah kutipan dan peratus akaun yang membayar untuk melihat anggaran insentif bulanan.</div>
                         <div class="actions">
@@ -1325,7 +1326,7 @@ body:has(#rgAccessGate:not([hidden])){
                                 <div class="term-row">
                                     <dt>CV</dt>
                                     <dd>
-                                        <b>Contract Value (nilai kontrak).</b> Nilai yang digunakan untuk mengira komisen. Bagi unit tunggal: bayaran bulanan × 60 bulan. Untuk Combo dan Trio, nilai TV percuma ditolak daripada CV.
+                                        <b>Contract Value (nilai kontrak).</b> Nilai yang digunakan untuk mengira komisen. Bagi unit tunggal: bayaran bulanan × tempoh kontrak (bulan). Untuk Combo dan Trio, nilai TV percuma ditolak daripada CV.
                                     </dd>
                                 </div>
                                 <div class="group-title">Business Agent (BA)</div>
@@ -1445,12 +1446,12 @@ body:has(#rgAccessGate:not([hidden])){
                 function buildProducts() {
                     let lastGroup = '';
                     $('products').innerHTML = products.map(p => {
-                        const group = p.id.startsWith('combo') ? 'Combo · 2 unit + TV 32 inci'
+                        const group = p.id === 'philips65' ? 'Smart TV' : p.id.startsWith('combo') ? 'Combo · 2 unit + TV 32 inci'
                             : p.id.startsWith('trio') ? 'Trio · 3 unit + TV 43 inci'
-                            : 'Unit tunggal';
+                            : 'Unit tunggal · Penyaman udara';
                         const heading = group === lastGroup ? '' : `<div class="product-group-label">${safe(group)}</div>`;
                         lastGroup = group;
-                        return heading + `<div class="product"><div><strong>${safe(p.name)}</strong><small>${safe(p.detail)} · ${fmt(p.monthly)}/bulan · CV ${fmt(p.cv)}/pakej</small></div><div class="qty"><button type="button" data-step="-1" data-id="${p.id}" aria-label="Kurangkan satu ${safe(p.name)}">−</button><input type="number" inputmode="numeric" min="0" max="100000" step="1" id="qty_${p.id}" value="0" aria-label="Bilangan ${safe(p.name)}"><button type="button" data-step="1" data-id="${p.id}" aria-label="Tambah satu ${safe(p.name)}">+</button></div></div>`;
+                        return heading + `<div class="product"><div><strong>${safe(p.name)}</strong><small>${safe(p.detail)} · ${fmt(p.monthly)}/bulan${p.months ? ` · ${Number(p.months)} bulan` : ''} · CV ${fmt(p.cv)}/${p.units>1?'pakej':'unit'}${p.provisional?'<br><span style="color:#77501d">Simulasi kadar komisen sedia ada · semak dengan HQ</span>':''}</small></div><div class="qty"><button type="button" data-step="-1" data-id="${p.id}" aria-label="Kurangkan satu ${safe(p.name)}">−</button><input type="number" inputmode="numeric" min="0" max="100000" step="1" id="qty_${p.id}" value="0" aria-label="Bilangan ${safe(p.name)}"><button type="button" data-step="1" data-id="${p.id}" aria-label="Tambah satu ${safe(p.name)}">+</button></div></div>`;
                     }).join('');
                     $('products').addEventListener('click', e => {
                         const btn = e.target.closest('button[data-step]');
@@ -1546,9 +1547,10 @@ body:has(#rgAccessGate:not([hidden])){
                     const s = o.suggestion;
                     if (!s) return 'Tahap seterusnya: tambah jualan yang mencukupi untuk melepasi ambang CV.';
                     const kind = s.package ? 'pakej' : 'unit';
-                    return `Contoh untuk tahap seterusnya: tambah ${s.qty.toLocaleString('en-MY')} ${kind} ${s.name} (CV +${fmt(s.additionalCV)}).`;
+                    return `Contoh untuk tahap seterusnya: tambah ${s.qty.toLocaleString('en-MY')} ${kind} ${s.name} (CV +${fmt(s.additionalCV)}).${s.provisional ? ' Simulasi kadar sedia ada · semak dengan HQ.' : ''}`;
                 }
                 function render(r) {
+                    $('provisionalNote').hidden = !r.provisional;
                     $('first').textContent = fmt(r.firstPayout);
                     $('cv').textContent = fmt(r.cv);
                     $('units').textContent = Number(r.units).toLocaleString('en-MY');
@@ -1562,19 +1564,20 @@ body:has(#rgAccessGate:not([hidden])){
                     const name = r.role === 'BA' ? 'PSCI' : 'OCI';
                     const c = r.collection;
                     $('collectionNote').textContent = c.ready ? `${name}: ${pct(c.rate)} × ${fmt(c.amount)} = ${fmt(c.monthly)}. ${c.note} Anggaran berasingan bagi bulan yang dinyatakan.` : c.note;
-                    $('goals').innerHTML = r.target.length ? r.target.map(g => g.possible ? `<div class="goal-row"><div><strong>${safe(g.name)}</strong><small>${Number(g.units).toLocaleString('en-MY')} unit · CV ${fmt(g.cv)}</small></div><div class="right"><b>${g.qty.toLocaleString('en-MY')} ${g.units > g.qty ? 'pakej' : 'unit'}</b><small>${fmt(g.commission)}</small></div></div>` : `<div class="goal-row"><strong>${safe(g.name)}</strong><small>Sasaran melebihi had pengiraan</small></div>`).join('') : '<p class="empty">Masukkan sasaran melebihi RM0.</p>';
+                    $('goals').innerHTML = r.target.length ? r.target.map(g => g.possible ? `<div class="goal-row"><div><strong>${safe(g.name)}</strong><small>${Number(g.units).toLocaleString('en-MY')} unit · CV ${fmt(g.cv)}${g.provisional?'<br>Simulasi kadar sedia ada · semak dengan HQ':''}</small></div><div class="right"><b>${g.qty.toLocaleString('en-MY')} ${g.units > g.qty ? 'pakej' : 'unit'}</b><small>${fmt(g.commission)}</small></div></div>` : `<div class="goal-row"><strong>${safe(g.name)}</strong><small>Sasaran melebihi had pengiraan${g.provisional?' · Semak kadar dengan HQ':''}</small></div>`).join('') : '<p class="empty">Masukkan sasaran melebihi RM0.</p>';
                 }
                 function copy() {
                     if (!latest)
                         return;
                     const r = latest;
-                    let lines = [`RG | Singer Commission Calculator`, `Peranan: ${r.role}`, `CV: ${fmt(r.cv)}`, `Jumlah unit penyaman udara: ${r.units}`, `Jumlah jualan / pakej: ${r.packages}`];
+                    let lines = [`RG | Singer Commission Calculator`, `Peranan: ${r.role}`, `CV: ${fmt(r.cv)}`, `Jumlah unit produk: ${r.units}`, `Jumlah jualan / pakej: ${r.packages}`];
                     if (r.role === 'BA')
                         lines.push(`PSI: ${fmt(r.psi)}`, `PSB (${pct(r.psbRate)}): ${fmt(r.psb)}`, `PSVI: ${fmt(r.psvi)}`, `Anggaran komisen jualan awal: ${fmt(r.firstPayout)}`);
                     else
                         lines.push(`TPI (${pct(r.tpiRate)}): ${fmt(r.tpi)}`);
                     if (r.collection.ready)
                         lines.push(`${r.role === 'BA' ? 'PSCI' : 'OCI'} anggaran bulanan: ${fmt(r.collection.monthly)}`);
+                    if (r.provisional) lines.push('Termasuk simulasi Philips 65” menggunakan kadar sedia ada; kadar komisen BossKUU perlu disemak dengan HQ.');
                     lines.push('Anggaran sahaja. Tertakluk pada terma dan pengesahan syarikat.');
                     const str = lines.join('\n');
                     if (navigator.clipboard && navigator.clipboard.writeText)
