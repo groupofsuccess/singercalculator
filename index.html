@@ -1150,6 +1150,18 @@ body:has(#rgAccessGate:not([hidden])){
 .rg-gate .rg-net-help{margin:13px 0 0;padding:13px;background:#f9fafb;border:1px solid #e8dfe2;border-radius:12px}
 .rg-gate .rg-net-help p{font-size:12px;line-height:1.6;margin:0 0 9px}
 .rg-gate .rg-net-help button{font-size:12px;padding:10px;min-height:38px;margin:4px 0 8px}
+
+/* Maklum balas segera semasa pengiraan server; tanpa peratus rekaan. */
+.calc-progress-track{position:relative;display:block;height:5px;border-radius:99px;overflow:hidden;background:#f0dfe4;width:100%}
+.calc-progress-track::after{content:"";position:absolute;inset:0 auto 0 0;width:42%;border-radius:inherit;background:linear-gradient(90deg,#b52b48,#78162e);animation:calc-progress-flow 1.15s ease-in-out infinite}
+@keyframes calc-progress-flow{from{transform:translateX(-110%)}to{transform:translateX(345%)}}
+.calc-progress-status{flex:1;min-width:0;max-width:190px}
+.calc-progress-float{position:fixed;z-index:90;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(320px,calc(100% - 32px));padding:11px 15px 12px;background:#fff;border:1px solid #e8d2d9;border-radius:12px;box-shadow:0 8px 24px #4b1a2226;pointer-events:none;color:#79203a;font-size:12px;font-weight:700;text-align:center}
+.calc-progress-float .calc-progress-track{margin-top:8px}
+#calcResults[aria-busy="true"] .metric-grid{opacity:.72}
+@media(prefers-reduced-motion:reduce){.calc-progress-track::after{animation:none;transform:translateX(70%)}}
+@media print{.calc-progress-float,.calc-progress-status{display:none!important}}
+
 </style>
     </head>
     <body>
@@ -1186,6 +1198,10 @@ body:has(#rgAccessGate:not([hidden])){
         </section>
 
         <div class="wrap" id="rgCalcRoot" hidden aria-hidden="true">
+            <div id="calcProgressFloat" class="calc-progress-float" hidden>
+                Mengemas kini anggaran
+                <div class="calc-progress-track" role="progressbar" aria-label="Pengiraan komisen sedang diproses"></div>
+            </div>
             <header class="hero">
                 <div class="hero-top">
                     <div class="eyebrow">RG · SALES TOOLS</div>
@@ -1272,14 +1288,15 @@ body:has(#rgAccessGate:not([hidden])){
                         </div>
                         <p class="footnote" id="goalHelp">Setiap baris ialah simulasi jualan satu jenis produk sahaja; Combo/Trio dikira mengikut bilangan pakej. Sasaran BA tidak termasuk PSCI bulanan. Kadar produk selain KoolMan belum disahkan.</p>
                         <div class="goal" id="goals">
-                            <p class="empty">Sedang mengira sasaran…</p>
+                            <p class="empty">Menunggu hasil pengiraan.</p>
                         </div>
                     </section>
                 </div>
                 <div class="stack metrics-first">
-                    <section class="panel">
+                    <section class="panel" id="calcResults" aria-busy="false">
                         <div class="status">
-                            <span id="updated">Sedia untuk mengira</span>
+                            <span id="updated" role="status" aria-live="polite">Sedia untuk mengira</span>
+                            <div id="calcProgressInline" class="calc-progress-status" hidden><div class="calc-progress-track" role="progressbar" aria-label="Pengiraan komisen sedang diproses"></div></div>
                             <span class="chip">ANGGARAN</span>
                         </div>
                         <div class="section-head">
@@ -1454,22 +1471,21 @@ body:has(#rgAccessGate:not([hidden])){
                         const price = p.promoMonths ? `${fmt(p.monthly)}/bulan (bulan 1–${p.promoMonths}) · ${fmt(p.regularMonthly)}/bulan (bulan ${p.promoMonths+1}–${p.months})` : `${fmt(p.monthly)}/bulan${p.months ? ` · ${Number(p.months)} bulan` : ''}`;
                         const heading = group === lastGroup ? '' : `<div class="product-group-label" data-product-group="${safe(group)}">${safe(group)}</div>`;
                         lastGroup = group;
-                        return heading + `<div class="product" data-product-group="${safe(group)}"><div><strong>${safe(p.name)}</strong><small>${safe(p.detail)} · ${safe(price)} · CV ${fmt(p.cv)}/${p.units>1?'pakej':'unit'}${p.promoMonths?'<br><span>Harga promosi bagi tawaran hingga 31 Disember 2026 (rujukan HQ).</span>':''}${p.provisional?'<br><span style="color:#77501d">Kadar komisen: simulasi · semak dengan HQ</span>':''}</small></div><div class="qty"><button type="button" data-step="-1" data-id="${p.id}" aria-label="Kurangkan satu ${safe(p.name)}">−</button><input type="number" inputmode="numeric" min="0" max="100000" step="1" id="qty_${p.id}" value="0" aria-label="Bilangan ${safe(p.name)}"><button type="button" data-step="1" data-id="${p.id}" aria-label="Tambah satu ${safe(p.name)}">+</button></div></div>`;
+                        return heading + `<div class="product" data-product-group="${safe(group)}"><div><strong>${safe(p.name)}</strong><small>${safe(p.detail)} · ${safe(price)} · CV ${fmt(p.cv)}/${p.units>1?'pakej':'unit'}${p.promoMonths?'<br><span>Harga promosi bagi tawaran hingga 31 Disember 2026 (rujukan HQ).</span>':''}${p.provisional?'<br><span style="color:#77501d">Kadar komisen: simulasi · perlu pengesahan</span>':''}</small></div><div class="qty"><button type="button" data-step="-1" data-id="${p.id}" aria-label="Kurangkan satu ${safe(p.name)}">−</button><input type="number" inputmode="numeric" min="0" max="100000" step="1" id="qty_${p.id}" value="0" aria-label="Bilangan ${safe(p.name)}"><button type="button" data-step="1" data-id="${p.id}" aria-label="Tambah satu ${safe(p.name)}">+</button></div></div>`;
                     }).join('');
                     const filter = $('productGroup');
                     const groups = [...new Set([...$('products').querySelectorAll('[data-product-group]')].map(el=>el.dataset.productGroup))];
                     filter.innerHTML = '<option value="">Semua kategori</option>'+groups.map(g=>`<option value="${safe(g)}">${safe(g)}</option>`).join('');
                     filter.onchange = () => { for(const el of $('products').querySelectorAll('[data-product-group]')) el.classList.toggle('product-filter-hidden',!!filter.value && el.dataset.productGroup!==filter.value); };
-                    $('products').addEventListener('click', e => {
+                    $('products').onclick = e => {
                         const btn = e.target.closest('button[data-step]');
                         if (!btn)
                             return;
                         const el = $('qty_' + btn.dataset.id);
                         el.value = Math.max(0, Math.min(100000, (Number(el.value) || 0) + Number(btn.dataset.step)));
-                        schedule()
-                    }
-                    );
-                    $('products').addEventListener('input', schedule);
+                        schedule();
+                    };
+                    $('products').oninput = schedule;
                 }
                 function setRole(r) {
                     role = r;
@@ -1506,44 +1522,61 @@ body:has(#rgAccessGate:not([hidden])){
                         targetAmount: field('target')
                     }
                 }
-                // Elak panggilan Apps Script bertindih apabila kuantiti ditaip berulang.
+                // Input disatukan selama 180ms; hanya satu RPC pada satu masa.
+                // Jangan papar hasil lapuk sebagai hasil semasa, termasuk salinan/cetakan.
+                function setCalculating(active, status) {
+                    $('calcResults').setAttribute('aria-busy', String(active));
+                    $('calcProgressInline').hidden = !active;
+                    $('calcProgressFloat').hidden = !active;
+                    $('updated').hidden = active;
+                    if (status) $('updated').textContent = status;
+                    $('copyBtn').disabled = active || !latest;
+                    $('printBtn').disabled = active || !latest;
+                }
                 function schedule() {
                     ++seq;
                     clearTimeout(timer);
                     latest = null;
-                    $('copyBtn').disabled = true;
-                    timer = setTimeout(calculate, 600);
+                    showError('');
+                    setCalculating(true);
+                    timer = setTimeout(calculate, 180);
                 }
                 function calculate() {
-                    if (!products.length || !window.RG_guardSession) return;
+                    if (!products.length || !window.RG_guardSession) { setCalculating(false, 'Sesi tidak tersedia'); return; }
                     if (calcInFlight) { calcPending = true; return; }
                     if (!window.SC_API || !window.SC_API.isReady()) {
                         showError('Sambungan backend Calculator belum dikonfigurasi.');
-                        $('updated').textContent = 'Tiada sambungan';
+                        setCalculating(false, 'Tiada sambungan');
                         return;
                     }
                     const request = seq;
+                    const session = window.RG_guardSession;
                     const input = payload();
                     calcInFlight = true;
+                    calcPending = false;
                     showError('');
-                    $('updated').textContent = 'Sedang mengira…';
-                    window.SC_API.call('calculateCommission',[input,window.RG_guardSession]).then(data=>{
+                    setCalculating(true);
+                    window.SC_API.call('calculateCommission',[input,session]).then(data=>{
+                        if (session !== window.RG_guardSession) return;
                         if (request !== seq) {calcPending=true;return;}
-                        latest = data;
                         render(data);
-                        $('copyBtn').disabled = false;
-                        $('updated').textContent = 'Dikemas kini';
+                        latest = data;
+                        setCalculating(false, 'Dikemas kini');
                     }).catch(err=>{
-                        if (request !== seq) {calcPending=true;return;}
+                        if (session !== window.RG_guardSession) return;
                         if (err && /^RG Access Guard:/.test(String(err.message||''))) {
+                            latest = null; calcPending = false; clearTimeout(timer);
+                            setCalculating(false, 'Akses perlu disahkan');
                             if (window.RG_accessDenied) window.RG_accessDenied(err.message);
                             return;
                         }
+                        if (request !== seq) {calcPending=true;return;}
+                        latest = null;
                         showError(err && err.message || 'Pengiraan gagal. Sila cuba lagi.');
-                        $('updated').textContent = 'Semak maklumat';
+                        setCalculating(false, 'Semak maklumat');
                     }).finally(()=>{
                         calcInFlight = false;
-                        if(calcPending){calcPending=false;clearTimeout(timer);calculate();}
+                        if(calcPending){calcPending=false;clearTimeout(timer);if(window.RG_guardSession)calculate();}
                     });
                 }
                 function breakRow(label, value, sub) {
@@ -1554,7 +1587,7 @@ body:has(#rgAccessGate:not([hidden])){
                     const s = o.suggestion;
                     if (!s) return 'Tahap seterusnya: tambah jualan yang mencukupi untuk melepasi ambang CV.';
                     const kind = s.package ? 'pakej' : 'unit';
-                    return `Contoh untuk tahap seterusnya: tambah ${s.qty.toLocaleString('en-MY')} ${kind} ${s.name} (CV +${fmt(s.additionalCV)}).${s.provisional ? ' Simulasi kadar sedia ada · semak dengan HQ.' : ''}`;
+                    return `Contoh untuk tahap seterusnya: tambah ${s.qty.toLocaleString('en-MY')} ${kind} ${s.name} (CV +${fmt(s.additionalCV)}).${s.provisional ? ' Simulasi kadar sedia ada · perlu pengesahan.' : ''}`;
                 }
                 function render(r) {
                     $('provisionalNote').hidden = !r.provisional;
@@ -1572,7 +1605,7 @@ body:has(#rgAccessGate:not([hidden])){
                     const name = r.role === 'BA' ? 'PSCI' : 'OCI';
                     const c = r.collection;
                     $('collectionNote').textContent = c.ready ? `${name}: ${pct(c.rate)} × ${fmt(c.amount)} = ${fmt(c.monthly)}. ${c.note} Anggaran berasingan bagi bulan yang dinyatakan.` : c.note;
-                    $('goals').innerHTML = r.target.length ? r.target.map(g => g.possible ? `<div class="goal-row"><div><strong>${safe(g.name)}</strong><small>${Number(g.units).toLocaleString('en-MY')} unit · CV ${fmt(g.cv)}${g.provisional?'<br>Simulasi kadar sedia ada · semak dengan HQ':''}</small></div><div class="right"><b>${g.qty.toLocaleString('en-MY')} ${g.units > g.qty ? 'pakej' : 'unit'}</b><small>${fmt(g.commission)}</small></div></div>` : `<div class="goal-row"><strong>${safe(g.name)}</strong><small>Sasaran melebihi had pengiraan${g.provisional?' · Semak kadar dengan HQ':''}</small></div>`).join('') : '<p class="empty">Masukkan sasaran melebihi RM0.</p>';
+                    $('goals').innerHTML = r.target.length ? r.target.map(g => g.possible ? `<div class="goal-row"><div><strong>${safe(g.name)}</strong><small>${Number(g.units).toLocaleString('en-MY')} unit · CV ${fmt(g.cv)}${g.provisional?'<br>Simulasi kadar sedia ada · perlu pengesahan':''}</small></div><div class="right"><b>${g.qty.toLocaleString('en-MY')} ${g.units > g.qty ? 'pakej' : 'unit'}</b><small>${fmt(g.commission)}</small></div></div>` : `<div class="goal-row"><strong>${safe(g.name)}</strong><small>Sasaran melebihi had pengiraan${g.provisional?' · Kadar perlu pengesahan':''}</small></div>`).join('') : '<p class="empty">Masukkan sasaran melebihi RM0.</p>';
                 }
                 function copy() {
                     if (!latest)
@@ -1628,13 +1661,14 @@ body:has(#rgAccessGate:not([hidden])){
                 );
                 ['collection', 'paying', 'target'].forEach(id => $(id).addEventListener('input', schedule));
                 $('copyBtn').addEventListener('click', copy);
-                $('printBtn').addEventListener('click', () => window.print());
+                $('printBtn').addEventListener('click', () => { if(latest) window.print(); });
                 // Mula hanya selepas backend RG Access Guard meluluskan sesi.
                 window.RG_bootCalculator = function(verifiedSession, initialProducts) {
                     if (!Array.isArray(initialProducts) || !initialProducts.length) {
                         showError('Senarai produk tidak tersedia. Sila cuba semula.');
                         return;
                     }
+                    ++seq; clearTimeout(timer); latest = null;
                     window.RG_guardSession = verifiedSession;
                     products = initialProducts;
                     buildProducts();

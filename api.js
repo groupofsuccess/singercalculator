@@ -59,7 +59,7 @@
     let meta=null, transportFailures=0;
     while(Date.now()<deadline){
       await new Promise(r=>setTimeout(r,900));
-      try{meta=await readReceipt({sc_id:id},17000);transportFailures=0;}catch(err){
+      try{meta=await readReceipt(method==='calculateCommission'?{sc_id:id,sc_inline:'1'}:{sc_id:id},17000);transportFailures=0;}catch(err){
         if(++transportFailures>=2||Date.now()+2000>=deadline)throw err;
         continue;
       }
@@ -71,7 +71,8 @@
     // Ambil sehingga empat ketul serentak, tetapi kekalkan susunan asal.
     // Ini mengurangkan tempoh muat data besar tanpa mengubah format respons backend.
     const chunks=new Array(meta.parts);
-    for(let offset=0;offset<meta.parts;offset+=4){
+    if(meta.parts===1 && typeof meta.inlinePart==='string') chunks[0]=meta.inlinePart;
+    else for(let offset=0;offset<meta.parts;offset+=4){
       const indices=Array.from({length:Math.min(4,meta.parts-offset)},(_,i)=>offset+i);
       const batch=await Promise.all(indices.map(async i=>{
         const part=await readReceipt({sc_id:id,sc_part:i},17000);
